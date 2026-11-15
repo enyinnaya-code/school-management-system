@@ -457,6 +457,13 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/students/promotion/{id}/details', [StudentController::class, 'viewPromotionDetails'])->name('students.promotion.details');
     Route::post('/students/promotion/{id}/rollback', [StudentController::class, 'rollbackPromotion'])->name('students.promotion.rollback');
 
+    // Student transfers (students who left for another school) - separate from promotion
+    Route::get('/students/transfers', [App\Http\Controllers\StudentTransferController::class, 'index'])->name('students.transfers.index');
+    Route::get('/students/transfers/new', [App\Http\Controllers\StudentTransferController::class, 'create'])->name('students.transfers.create');
+    Route::get('/students/transfers/class/{class}/students', [App\Http\Controllers\StudentTransferController::class, 'classStudents'])->name('students.transfers.class_students');
+    Route::post('/students/transfers', [App\Http\Controllers\StudentTransferController::class, 'store'])->name('students.transfers.store');
+    Route::post('/students/transfers/{id}/revert', [App\Http\Controllers\StudentTransferController::class, 'revert'])->name('students.transfers.revert');
+
 
     Route::get('/student/{studentId}/results/upload', [ResultsController::class, 'studentResultUpload'])->name('student.results.upload');
     Route::post('/student/{studentId}/results/save', [ResultsController::class, 'saveStudentResults'])->name('student.results.save');

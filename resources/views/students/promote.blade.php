@@ -1101,18 +1101,22 @@ $('#step2NextBtn').on('click', function() {
 // ── Direct (auto-mapped) promotion: class mapping helpers ─────────────────
 
 // Known cross-tier transitions that a same-prefix number+1 guess can't
-// find on its own (e.g. JSS3 doesn't become "JSS4" - it moves into SSS1).
+// find on its own (e.g. JSS3 doesn't become "JSS4" - it moves into SS1/SSS1).
 const CLASS_TIER_TRANSITIONS = {
-    'JSS3': 'SSS1',
+    'JSS3': ['SSS1', 'SS1'],
 };
 
 // Terminal classes: there is nowhere further to promote to - these
 // students graduate (leave the school) instead of moving class.
-const TERMINAL_CLASS_PREFIXES = ['SSS3'];
+// Matches "SS3A"/"SSS3A" and the last primary year ("BASIC 6", "Primary 6").
+const TERMINAL_CLASS_PATTERNS = [
+    /^SSS?\s*3(?!\d)/,
+    /^(BASIC|PRIMARY|PRI)\s*6(?!\d)/,
+];
 
 function isTerminalClassName(name) {
-    const upper = String(name || '').toUpperCase();
-    return TERMINAL_CLASS_PREFIXES.some(prefix => upper.startsWith(prefix));
+    const upper = String(name || '').trim().toUpperCase();
+    return TERMINAL_CLASS_PATTERNS.some(pattern => pattern.test(upper));
 }
 
 // HTML label for a direct-mapping destination id: a real class name,
@@ -1130,28 +1134,58 @@ function directDestinationLabel(destId) {
     return '<span class="text-muted">No destination (repeats)</span>';
 }
 
-// Guess the "next" class name from a class name, e.g. "JSS1A" -> "JSS2A",
-// "JSS3A" -> "SSS1A" (see CLASS_TIER_TRANSITIONS), "Primary 2" -> "Primary 3".
-// Terminal classes (SSS3) return null - they're handled as graduating.
-function guessNextClassName(name) {
+// Split a class name into level parts: "JSS1A" -> JSS/1/A,
+// "BASIC 1A -DESTINY KIDS" -> BASIC/1/A, "BASIC 5- THE YOUNG STARS" -> BASIC/5/''.
+// Anything after the arm letter (a class nickname) is ignored, because
+// nicknames change from one level to the next.
+function parseClassName(name) {
+    const match = String(name || '').trim().toUpperCase().match(/^([A-Z]*?)\s*(\d+)\s*([A-Z])?(?![A-Z])/);
+    if (!match) {
+        return null;
+    }
+    return { prefix: match[1], level: parseInt(match[2], 10), arm: match[3] || '' };
+}
+
+// Find the class a student in `name` would normally move into, e.g.
+// "JSS1A" -> "JSS2A", "JSS3A" -> "SS1A", "BASIC 4B- X" -> "BASIC 5- Y".
+// Returns null for terminal classes (they graduate) or when no single
+// unambiguous next class exists.
+function findNextClass(name, classes) {
     if (isTerminalClassName(name)) {
         return null;
     }
 
-    const match = String(name || '').match(/^(.*?)(\d+)(\D*)$/);
-    if (!match) {
+    const src = parseClassName(name);
+    if (!src) {
         return null;
     }
-    const prefix = match[1];
-    const number = match[2];
-    const suffix = match[3];
 
-    const tierMatch = CLASS_TIER_TRANSITIONS[`${prefix}${number}`];
-    if (tierMatch) {
-        return `${tierMatch}${suffix}`;
+    const targets = [];
+    const tier = CLASS_TIER_TRANSITIONS[`${src.prefix}${src.level}`];
+    if (tier) {
+        tier.forEach(t => targets.push({ prefix: t.replace(/\d+$/, ''), level: parseInt(t.match(/\d+$/)[0], 10) }));
+    } else {
+        targets.push({ prefix: src.prefix, level: src.level + 1 });
     }
 
-    return `${prefix}${parseInt(number, 10) + 1}${suffix}`;
+    for (const target of targets) {
+        const candidates = classes.filter(c => {
+            const parsed = parseClassName(c.name);
+            return parsed && parsed.prefix === target.prefix && parsed.level === target.level;
+        });
+
+        // Same arm (A -> A, B -> B), else the only class at that level
+        // (e.g. BASIC 4A and 4B both merge into the single BASIC 5).
+        const sameArm = candidates.filter(c => parseClassName(c.name).arm === src.arm);
+        if (sameArm.length === 1) {
+            return sameArm[0];
+        }
+        if (candidates.length === 1) {
+            return candidates[0];
+        }
+    }
+
+    return null;
 }
 
 // Fetch every class across every section (used to populate destination
@@ -1196,10 +1230,7 @@ function renderDirectMappingTable() {
 
     selectedCurrentClasses.forEach(cls => {
         const terminal = isTerminalClassName(cls.name);
-        const guessedName = guessNextClassName(cls.name);
-        const guessedMatch = guessedName
-            ? allClassesFull.find(c => c.name.trim().toLowerCase() === guessedName.trim().toLowerCase())
-            : null;
+        const guessedMatch = findNextClass(cls.name, allClassesFull);
 
         // Terminal classes (e.g. SSS3) have nowhere to promote to by default -
         // those students graduate instead of repeating.

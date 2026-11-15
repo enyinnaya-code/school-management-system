@@ -54,6 +54,17 @@ class User extends Authenticatable
         return $this->belongsTo(SchoolClass::class, 'class_id');
     }
 
+    /**
+     * Leave out students who have transferred to another school (they have
+     * their own list under Students > Transferred Students).
+     */
+    public function scopeNotTransferred($query)
+    {
+        return $query->whereNotIn('users.id', function ($sub) {
+            $sub->select('student_id')->from('student_transfers')->where('status', 'transferred');
+        });
+    }
+
     public function announcements()
     {
         return $this->belongsToMany(Announcement::class, 'announcement_user')

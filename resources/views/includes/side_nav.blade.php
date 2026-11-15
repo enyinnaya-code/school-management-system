@@ -85,13 +85,17 @@
       <li class="menu-header">USER MANAGEMENT</li>
 
       <!-- Students -->
-      <li class="dropdown @if(request()->routeIs(['students.create', 'students.index', 'students.store', 'students.edit', 'students.update', 'students.destroy', 'students.profile', 'students.performance', 'students.suspend', 'students.activate', 'students.reset_password', 'students.export.pdf', 'students.search', 'students.reactivate_all', 'students.reset_all_passwords'])) active @endif">
+      <li class="dropdown @if(request()->routeIs(['students.create', 'students.index', 'students.store', 'students.edit', 'students.update', 'students.destroy', 'students.profile', 'students.performance', 'students.suspend', 'students.activate', 'students.reset_password', 'students.export.pdf', 'students.search', 'students.reactivate_all', 'students.reset_all_passwords', 'students.transfers.index', 'students.transfers.create', 'students.transfers.store', 'students.transfers.revert', 'students.transfers.class_students'])) active @endif">
         <a href="#" class="menu-toggle nav-link has-dropdown">
           <i data-feather="users"></i><span>Students</span>
         </a>
         <ul class="dropdown-menu">
           <li><a class="nav-link" href="{{ route('students.create') }}">Add Student</a></li>
           <li><a class="nav-link" href="{{ route('students.index') }}">Manage Students</a></li>
+          @if(in_array(Auth::user()->user_type, [1, 2]))
+          <li><a class="nav-link" href="{{ route('students.transfers.create') }}">Transfer Student</a></li>
+          <li><a class="nav-link" href="{{ route('students.transfers.index') }}">Transferred Students</a></li>
+          @endif
         </ul>
       </li>
 
