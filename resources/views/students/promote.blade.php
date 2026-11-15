@@ -1618,7 +1618,11 @@ function overrideStudent(studentId, destClassId) {
     const student = previewStudents.find(s => String(s.id) === String(studentId));
     if (!student) return;
 
-    if (destClassId) {
+    if (destClassId === 'GRADUATE') {
+        student.next_class_id = 'GRADUATE';
+        student.status = 'graduated';
+        student.manual_override = true;
+    } else if (destClassId) {
         student.next_class_id = destClassId;
         student.status = 'promoted';
         student.manual_override = true;
@@ -2138,15 +2142,61 @@ function generateGraduatingStudentsTable(graduatedStudents, showAverage, startIn
                 <td>${studentName}</td>
                 <td>${currentClass}</td>
                 ${averageHtml}
-                <td><span class="badge badge-info"><i class="fas fa-user-graduate"></i> Graduating</span></td>
+                <td>
+                    <span class="badge badge-info"><i class="fas fa-user-graduate"></i> Graduating</span>
+                    ${student.manual_override ? `<span class="badge badge-warning" title="Graduated by manual override">Override</span>
+                        <a href="#" class="small undo-override" data-student-id="${student.id}">undo</a>` : ''}
+                </td>
                 <input type="hidden" name="students[${rowIndex}][student_id]" value="${student.id}">
                 <input type="hidden" name="students[${rowIndex}][next_class_id]" value="GRADUATE">
+                ${student.manual_override ? `<input type="hidden" name="students[${rowIndex}][override]" value="1">` : ''}
             </tr>
         `;
     });
 
     $('#graduatingStudentsBody').html(tableHtml);
     return startIndex + graduatedStudents.length;
+}
+
+// Options for the "override" dropdown of a repeating student.
+// Bulk/performance: the chosen destination classes. Direct promotion: the
+// student's own class default first (the destination they'd have gone to had
+// they met the minimum average, or Graduating), then the other mapped
+// destinations - the destination list alone is empty when only a graduating
+// class such as BASIC 6 was selected.
+function overrideOptionsHtml(student) {
+    const options = [];
+    const used = new Set();
+    const add = (id, label) => {
+        if (id && !used.has(String(id))) {
+            used.add(String(id));
+            options.push(`<option value="${id}">${label}</option>`);
+        }
+    };
+    const nameOf = id => {
+        const found = (selectedDestinationClasses || []).concat(allClassesFull || [])
+            .find(c => String(c.id) === String(id));
+        return found ? found.name : id;
+    };
+
+    if (promotionConfig.type === 'direct') {
+        const ownClassId = student.school_class ? String(student.school_class.id) : null;
+        const defaultDest = ownClassId ? (promotionConfig.class_mapping || {})[ownClassId] : null;
+
+        if (defaultDest === 'GRADUATE') {
+            add('GRADUATE', 'Graduate (class default)');
+        } else if (defaultDest) {
+            add(defaultDest, `Promote to ${nameOf(defaultDest)} (class default)`);
+        }
+    }
+
+    (selectedDestinationClasses || []).forEach(c => add(c.id, `Promote to ${c.name}`));
+
+    if (promotionConfig.type === 'direct') {
+        add('GRADUATE', 'Graduate');
+    }
+
+    return options.join('');
 }
 
 // Generate repeating students table
@@ -2183,7 +2233,7 @@ function generateRepeatingStudentsTable(repeatingStudents, showAverage, startInd
                 <td>
                     <select class="form-control form-control-sm override-select" data-student-id="${student.id}">
                         <option value="">Keep repeating</option>
-                        ${selectedDestinationClasses.map(c => `<option value="${c.id}">Promote to ${c.name}</option>`).join('')}
+                        ${overrideOptionsHtml(student)}
                     </select>
                 </td>
                 <input type="hidden" name="students[${rowIndex}][student_id]" value="${student.id}">

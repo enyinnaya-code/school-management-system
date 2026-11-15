@@ -1076,7 +1076,9 @@ class StudentController extends Controller
                     $promotionStatus = 'graduated';
                     $newClassId = null;
                     $newClassName = 'Graduated';
-                    $promotionReason = "Graduated - met minimum average requirement (Avg: {$cumulativeAverage}%)";
+                    $promotionReason = !empty($studentData['override'])
+                        ? "Graduated by manual override (Avg: {$cumulativeAverage}%)"
+                        : "Graduated - met minimum average requirement (Avg: {$cumulativeAverage}%)";
                     $graduatedCount++;
                 } elseif (!empty($studentData['next_class_id'])) {
                     $nextClassId = $studentData['next_class_id'];
