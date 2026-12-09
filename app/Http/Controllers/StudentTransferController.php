@@ -9,6 +9,7 @@ use App\Models\Term;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Services\TransferGuard;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -147,6 +148,7 @@ class StudentTransferController extends Controller
             }
 
             DB::commit();
+            TransferGuard::forget();
 
             Log::info("{$count} student(s) transferred out by " . Auth::user()->name);
 
@@ -193,6 +195,7 @@ class StudentTransferController extends Controller
             ]);
 
             DB::commit();
+            TransferGuard::forget();
 
             return redirect()->route('students.transfers.index')
                 ->with('success', 'Transfer reverted. The student is active again in their class.');

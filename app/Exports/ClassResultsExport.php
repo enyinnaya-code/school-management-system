@@ -9,6 +9,7 @@ use App\Models\Result;
 use App\Models\Session;
 use App\Models\Term;
 use App\Services\StudentClassHistory;
+use App\Services\TransferGuard;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\FromCollection;
@@ -34,6 +35,7 @@ class ClassResultsExport implements FromCollection, WithHeadings, WithMapping
     {
         $students = User::where('user_type', 4)
             ->whereIn('id', app(StudentClassHistory::class)->studentIdsInClass((int) $this->classId, (int) $this->sessionId))
+            ->tap(fn($q) => TransferGuard::hide($q, 'id'))
             ->orderBy('name')
             ->get();
 

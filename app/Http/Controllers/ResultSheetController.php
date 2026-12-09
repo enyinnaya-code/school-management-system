@@ -13,6 +13,7 @@ use App\Models\Term;
 use App\Models\Course;
 use Illuminate\Support\Facades\Log;
 use App\Services\ResultSheetService;
+use App\Services\TransferGuard;
 
 class ResultSheetController extends Controller
 {
@@ -324,7 +325,9 @@ class ResultSheetController extends Controller
 
         $students = count($template->applicable_classes)
             ? User::with('schoolClass')->where('user_type', 4)
-            ->whereIn('class_id', $template->applicable_classes)->orderBy('name')->get()
+            ->whereIn('class_id', $template->applicable_classes)
+            ->tap(fn($q) => TransferGuard::hide($q, 'id'))
+            ->orderBy('name')->get()
             : collect();
 
         $ratingCounts    = [];
@@ -395,11 +398,16 @@ class ResultSheetController extends Controller
         $selectedClass   = $selectedClassId ? SchoolClass::find($selectedClassId) : null;
 
         $students = $selectedClass
-            ? User::where('user_type', 4)->where('class_id', $selectedClass->id)->orderBy('name')->get()
+            ? User::where('user_type', 4)->where('class_id', $selectedClass->id)
+                ->tap(fn($q) => TransferGuard::hide($q, 'id'))
+                ->orderBy('name')->get()
             : collect();
 
         $selectedStudentId = $request->input('student_id');
         $selectedStudent   = $selectedStudentId ? User::find($selectedStudentId) : null;
+        if ($selectedStudent) {
+            TransferGuard::deny($selectedStudent);
+        }
 
         $service  = new ResultSheetService();
         $subjects = $service->loadTemplateStructure($templateId);
@@ -454,6 +462,8 @@ class ResultSheetController extends Controller
             'ratings'    => 'nullable|array',
         ]);
 
+        TransferGuard::deny((int) $request->student_id);
+
         $ratings   = $request->input('ratings', []);
         $studentId = $request->student_id;
         $sessionId = $request->session_id;
@@ -498,6 +508,7 @@ class ResultSheetController extends Controller
         }
 
         $student = User::findOrFail($studentId);
+        TransferGuard::deny($student);
         $class   = SchoolClass::find($student->class_id);
         $section = Section::find($class?->section_id);
 

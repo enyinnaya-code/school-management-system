@@ -7,6 +7,7 @@ use App\Models\Course;
 use App\Models\Result;
 use App\Models\SchoolClass;
 use App\Services\StudentClassHistory;
+use App\Services\TransferGuard;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
@@ -50,6 +51,7 @@ class MasterListExport implements FromCollection, WithHeadings, WithMapping, Wit
     {
         $students = User::where('user_type', 4)
             ->whereIn('id', app(StudentClassHistory::class)->studentIdsInClass((int) $this->classId, (int) $this->sessionId))
+            ->tap(fn($q) => TransferGuard::hide($q, 'id'))
             ->orderBy('name')
             ->get();
 
