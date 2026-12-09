@@ -208,7 +208,7 @@ class StudentController extends Controller
             : SchoolClass::orderBy('name', 'asc')->get();
 
         // Base query for students
-        $query = User::where('user_type', 4)->with('class.section')->orderBy('id', 'desc');
+        $query = User::where('user_type', 4)->notTransferred()->with('class.section')->orderBy('id', 'desc');
 
         if ($filterName = request('filter_name')) {
             $query->where('name', 'like', "%{$filterName}%");
@@ -258,12 +258,20 @@ class StudentController extends Controller
             abort(403, 'Unauthorized access.');
         }
 
+        // Students who transferred to another school stay inactive; they come
+        // back only through Transfer Students > Revert.
+        $transferredIds = DB::table('student_transfers')
+            ->where('status', 'transferred')
+            ->pluck('student_id');
+
         $count = User::where('user_type', 4)
             ->where('is_active', 0)
+            ->whereNotIn('id', $transferredIds)
             ->count();
 
         User::where('user_type', 4)
             ->where('is_active', 0)
+            ->whereNotIn('id', $transferredIds)
             ->update([
                 'is_active'      => 1,
                 'login_attempts' => 3,
@@ -284,6 +292,12 @@ class StudentController extends Controller
 
     public function activate(User $student)
     {
+        if (DB::table('student_transfers')->where('student_id', $student->id)->where('status', 'transferred')->exists()) {
+            $filters = $this->getFilterParams();
+            return redirect()->route('students.index', $filters)
+                ->with('error', 'This student has transferred to another school. Revert the transfer under Students > Transfer Students to re-admit them.');
+        }
+
         $student->is_active       = 1;
         $student->login_attempts  = 3;
         $student->save();
@@ -779,15 +793,19 @@ class StudentController extends Controller
             ], 400);
         }
 
-        $students = User::where('user_type', 4)
+        $roster = User::where('user_type', 4)
             ->where('class_id', $request->current_class_id)
             ->where('is_active', 1)
             ->with(['class.section'])
-            ->get()
-            ->map(function ($student) use ($sessionId) {
-                // Same maths as the Cumulative Results report, so the numbers match.
-                $calc = app(CumulativeAverageCalculator::class)
-                    ->forStudent($student->id, (int) $student->class_id, (int) $sessionId);
+            ->get();
+
+        // Same maths as the Cumulative Results report, so the numbers match.
+        $calcs = app(CumulativeAverageCalculator::class)
+            ->forStudents($roster->pluck('class_id', 'id')->all(), (int) $sessionId);
+
+        $students = $roster
+            ->map(function ($student) use ($calcs) {
+                $calc = $calcs[$student->id];
                 $termAverages = array_values($calc['term_averages']);
                 $cumulativeAverage = $calc['average'];
 
@@ -918,15 +936,19 @@ class StudentController extends Controller
             ], 400);
         }
 
-        $students = User::where('user_type', 4)
+        $roster = User::where('user_type', 4)
             ->whereIn('class_id', $classIds)
             ->where('is_active', 1)
             ->with(['class.section'])
-            ->get()
-            ->map(function ($student) use ($sessionId) {
-                // Same maths as the Cumulative Results report, so the numbers match.
-                $calc = app(CumulativeAverageCalculator::class)
-                    ->forStudent($student->id, (int) $student->class_id, (int) $sessionId);
+            ->get();
+
+        // Same maths as the Cumulative Results report, so the numbers match.
+        $calcs = app(CumulativeAverageCalculator::class)
+            ->forStudents($roster->pluck('class_id', 'id')->all(), (int) $sessionId);
+
+        $students = $roster
+            ->map(function ($student) use ($calcs) {
+                $calc = $calcs[$student->id];
                 $termAverages = array_values($calc['term_averages']);
                 $cumulativeAverage = $calc['average'];
 
@@ -1100,22 +1122,36 @@ class StudentController extends Controller
             $graduatedCount = 0;
             $promotionRecords = [];
 
+            // Load everything the loop needs up front (one query each) instead of
+            // querying per student, and score every student before any class moves.
+            $studentIds = collect($request->students)->pluck('student_id')->unique()->all();
+            $activeStudents = User::where('user_type', 4)
+                ->where('is_active', 1)
+                ->whereIn('id', $studentIds)
+                ->get()
+                ->keyBy('id');
+
+            $classNames = SchoolClass::pluck('name', 'id');
+
+            $scores = app(CumulativeAverageCalculator::class)->forStudents(
+                $activeStudents->pluck('class_id', 'id')->all(),
+                (int) $request->session_id
+            );
+
+            $movesByClass = [];   // destination class id => student ids
+            $graduatingIds = [];
+
             foreach ($request->students as $studentData) {
-                $student = User::where('user_type', 4)
-                    ->where('id', $studentData['student_id'])
-                    ->where('is_active', 1)
-                    ->first();
+                $student = $activeStudents->get($studentData['student_id']);
 
                 if (!$student) {
                     continue;
                 }
 
-                $originalClass = SchoolClass::find($student->class_id);
+                $originalClassId = $student->class_id;
+                $originalClassName = $classNames[$originalClassId] ?? null;
 
-                $cumulativeAverage = $this->calculateCumulativeAverage(
-                    $student->id,
-                    $request->session_id
-                );
+                $cumulativeAverage = $scores[$student->id]['average'];
 
                 $promotionStatus = 'repeating';
                 $newClassId = null;
@@ -1125,16 +1161,13 @@ class StudentController extends Controller
                 if (($studentData['next_class_id'] ?? null) === 'GRADUATE') {
                     // Terminal class (e.g. SSS3): the student leaves the active
                     // roster rather than moving to another class.
-                    $student->is_active = 0;
-                    $student->save();
+                    $graduatingIds[] = $student->id;
 
                     $promotionStatus = 'graduated';
                     $newClassId = null;
                     $newClassName = 'Graduated';
                     $promotionReason = "Graduated - met minimum average requirement (Avg: {$cumulativeAverage}%)";
                     $graduatedCount++;
-
-                    Log::info("Student {$student->id} ({$student->name}) graduated from {$originalClass->name}");
                 } elseif (!empty($studentData['next_class_id'])) {
                     $nextClassId = $studentData['next_class_id'];
 
@@ -1156,12 +1189,10 @@ class StudentController extends Controller
                     }
 
                     if ($canPromote) {
-                        $student->class_id = $nextClassId;
-                        $student->save();
+                        $movesByClass[$nextClassId][] = $student->id;
 
-                        $newClass = SchoolClass::find($nextClassId);
                         $newClassId = $nextClassId;
-                        $newClassName = $newClass->name ?? 'Unknown';
+                        $newClassName = $classNames[$nextClassId] ?? 'Unknown';
                         $promotionStatus = 'promoted';
                         $promotionReason = match ($request->promotion_type) {
                             'performance' => "Met performance criteria (Avg: {$cumulativeAverage}%)",
@@ -1184,8 +1215,6 @@ class StudentController extends Controller
                         }
 
                         $promotedCount++;
-
-                        Log::info("Student {$student->id} ({$student->name}) promoted to class {$nextClassId}");
                     } else {
                         $repeatingCount++;
                     }
@@ -1196,12 +1225,12 @@ class StudentController extends Controller
                 $promotionRecords[] = [
                     'promotion_id' => $promotionId,
                     'student_id' => $student->id,
-                    'original_class_id' => $originalClass->id,
-                    'original_class_name' => $originalClass->name,
+                    'original_class_id' => $originalClassId,
+                    'original_class_name' => $originalClassName,
                     'new_class_id' => $newClassId,
                     'new_class_name' => $newClassName,
                     'cumulative_average' => $cumulativeAverage,
-                    'term_averages' => json_encode($this->getTermAverages($student->id, $request->session_id)),
+                    'term_averages' => json_encode($scores[$student->id]['term_averages']),
                     'promotion_status' => $promotionStatus,
                     'promotion_reason' => $promotionReason,
                     'is_rolled_back' => false,
@@ -1210,8 +1239,16 @@ class StudentController extends Controller
                 ];
             }
 
-            if (!empty($promotionRecords)) {
-                DB::table('promotion_records')->insert($promotionRecords);
+            // Apply the moves in bulk: one UPDATE per destination class.
+            foreach ($movesByClass as $classId => $ids) {
+                User::whereIn('id', $ids)->update(['class_id' => $classId]);
+            }
+            if (!empty($graduatingIds)) {
+                User::whereIn('id', $graduatingIds)->update(['is_active' => 0]);
+            }
+
+            foreach (array_chunk($promotionRecords, 200) as $chunk) {
+                DB::table('promotion_records')->insert($chunk);
             }
 
             if (!empty($capacityRecords)) {
@@ -1259,27 +1296,6 @@ class StudentController extends Controller
         }
     }
 
-    /**
-     * Calculate cumulative average for a student
-     */
-    private function calculateCumulativeAverage($studentId, $sessionId)
-    {
-        $classId = (int) User::where('id', $studentId)->value('class_id');
-
-        return app(CumulativeAverageCalculator::class)
-            ->forStudent((int) $studentId, $classId, (int) $sessionId)['average'];
-    }
-
-    /**
-     * Get term averages for a student
-     */
-    private function getTermAverages($studentId, $sessionId)
-    {
-        $classId = (int) User::where('id', $studentId)->value('class_id');
-
-        return app(CumulativeAverageCalculator::class)
-            ->forStudent((int) $studentId, $classId, (int) $sessionId)['term_averages'];
-    }
 
     /**
      * View promotion history

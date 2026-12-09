@@ -67,6 +67,8 @@ class PortalMenu
         return [
             'students' => ['roles' => self::LEAD, 'tabs' => [
                 ['label' => 'Students', 'route' => 'students.index', 'match' => $studentRoutes, 'action' => ['+ Add Student', 'students.create']],
+                ['label' => 'Transfer Student', 'route' => 'students.transfers.create', 'match' => ['students.transfers.create', 'students.transfers.store', 'students.transfers.class_students']],
+                ['label' => 'Transferred', 'route' => 'students.transfers.index', 'match' => ['students.transfers.index', 'students.transfers.revert']],
             ]],
             'parents' => ['roles' => self::LEAD, 'tabs' => [
                 ['label' => 'Parents', 'route' => 'parents.index', 'match' => ['parent.*', 'parents.index'], 'action' => ['+ Add Parent', 'parent.add']],

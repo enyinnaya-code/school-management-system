@@ -16,31 +16,116 @@ use Illuminate\Support\Facades\DB;
  * the class's subject limit, terms with no results skipped) so the figure the
  * promotion screen ranks and filters on is the same one the school sees on the
  * report.
+ *
+ * Use forStudents() for a whole class/roster: the per-class setup (subjects,
+ * subject limit, primary flag) and the session's terms are looked up once and
+ * every student's results are fetched in a single query per class.
  */
 class CumulativeAverageCalculator
 {
+    private const RESULT_CHUNK = 500;
+
+    /** @var array<int, array{isPrimary: bool, subjects: \Illuminate\Support\Collection, subjectIds: array}> */
+    private array $classContexts = [];
+
+    /** @var array<int, \Illuminate\Support\Collection> */
+    private array $termsBySession = [];
+
+    /** @var array<int, ClassSubjectLimit|null> */
+    private array $limits = [];
+
     /**
      * @return array{average: float, total: float, term_averages: array<string,float>}
      */
     public function forStudent(int $studentId, int $classId, int $sessionId): array
     {
-        $isPrimary = DB::table('primary_result_classes')
-            ->where('school_class_id', $classId)
-            ->exists();
+        return $this->forStudents([$studentId => $classId], $sessionId)[$studentId];
+    }
 
-        $subjects = Course::whereHas('schoolClasses', function ($query) use ($classId) {
-            $query->where('school_classes.id', $classId);
-        })->orderBy('course_name')->get();
+    /**
+     * @param  array<int,int>  $classByStudent  student id => the class id to score them against
+     * @return array<int, array{average: float, total: float, term_averages: array<string,float>}> keyed by student id
+     */
+    public function forStudents(array $classByStudent, int $sessionId): array
+    {
+        $terms = $this->termsFor($sessionId);
 
-        $resultModel = $isPrimary ? PrimarySchoolResult::class : Result::class;
-        $terms = Term::where('session_id', $sessionId)->orderBy('id')->get();
+        $studentsByClass = [];
+        foreach ($classByStudent as $studentId => $classId) {
+            $studentsByClass[(int) $classId][] = (int) $studentId;
+        }
 
-        $results = $resultModel::where('session_id', $sessionId)
-            ->whereIn('term_id', $terms->pluck('id'))
-            ->where('student_id', $studentId)
-            ->whereIn('course_id', $subjects->pluck('id'))
-            ->get()
-            ->groupBy(['term_id', 'course_id']);
+        $out = [];
+
+        foreach ($studentsByClass as $classId => $studentIds) {
+            $context = $this->classContext($classId);
+            $resultModel = $context['isPrimary'] ? PrimarySchoolResult::class : Result::class;
+
+            $resultsByStudent = collect();
+            foreach (array_chunk($studentIds, self::RESULT_CHUNK) as $chunk) {
+                $resultsByStudent = $resultsByStudent->union(
+                    $resultModel::where('session_id', $sessionId)
+                        ->whereIn('term_id', $terms->pluck('id'))
+                        ->whereIn('student_id', $chunk)
+                        ->whereIn('course_id', $context['subjectIds'])
+                        ->get()
+                        ->groupBy('student_id')
+                );
+            }
+
+            foreach ($studentIds as $studentId) {
+                $results = $resultsByStudent
+                    ->get($studentId, collect())
+                    ->groupBy(['term_id', 'course_id']);
+
+                $out[$studentId] = $this->compute($results, $terms, $context, $classId);
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * Apply the class's subject limit: keep the best N scored subjects and
+     * divide by N (or by the number of scored subjects when no limit is set).
+     */
+    public function applySubjectLimit($results, int $classId): array
+    {
+        $limit = $this->limitFor($classId);
+        $scored = $results->filter(fn($r) => ($r['final_obtained'] ?? 0) > 0);
+
+        if (!$limit) {
+            return [
+                'adjusted_total'  => $results->sum('final_obtained'),
+                'average_divisor' => $scored->count() > 0 ? $scored->count() : 1,
+                'dropped_course'  => null,
+            ];
+        }
+
+        $minSubjects = (int) $limit->min_subjects;
+        $droppedCourse = null;
+
+        if ($scored->count() > $minSubjects) {
+            $excessCount = $scored->count() - $minSubjects;
+            $sorted = $scored->sortBy('final_obtained');
+            $droppedKeys = $sorted->keys()->take($excessCount)->toArray();
+            $droppedCourse = $results[$droppedKeys[0]]['course_name'] ?? null;
+            $adjustedTotal = $scored->except($droppedKeys)->sum('final_obtained');
+        } else {
+            $adjustedTotal = $scored->sum('final_obtained');
+        }
+
+        return [
+            'adjusted_total'  => $adjustedTotal,
+            'average_divisor' => $minSubjects > 0 ? $minSubjects : 1,
+            'dropped_course'  => $droppedCourse,
+        ];
+    }
+
+    private function compute($results, $terms, array $context, int $classId): array
+    {
+        $isPrimary = $context['isPrimary'];
+        $subjects = $context['subjects'];
 
         $cumulativeTotal = 0;
         $cumulativeDivisor = 0;
@@ -90,40 +175,33 @@ class CumulativeAverageCalculator
         ];
     }
 
-    /**
-     * Apply the class's subject limit: keep the best N scored subjects and
-     * divide by N (or by the number of scored subjects when no limit is set).
-     */
-    public function applySubjectLimit($results, int $classId): array
+    private function termsFor(int $sessionId)
     {
-        $limit = ClassSubjectLimit::where('school_class_id', $classId)->first();
-        $scored = $results->filter(fn($r) => ($r['final_obtained'] ?? 0) > 0);
+        return $this->termsBySession[$sessionId]
+            ??= Term::where('session_id', $sessionId)->orderBy('id')->get();
+    }
 
-        if (!$limit) {
+    private function limitFor(int $classId): ?ClassSubjectLimit
+    {
+        if (!array_key_exists($classId, $this->limits)) {
+            $this->limits[$classId] = ClassSubjectLimit::where('school_class_id', $classId)->first();
+        }
+
+        return $this->limits[$classId];
+    }
+
+    private function classContext(int $classId): array
+    {
+        return $this->classContexts[$classId] ??= (function () use ($classId) {
+            $subjects = Course::whereHas('schoolClasses', function ($query) use ($classId) {
+                $query->where('school_classes.id', $classId);
+            })->orderBy('course_name')->get();
+
             return [
-                'adjusted_total'  => $results->sum('final_obtained'),
-                'average_divisor' => $scored->count() > 0 ? $scored->count() : 1,
-                'dropped_course'  => null,
+                'isPrimary'  => DB::table('primary_result_classes')->where('school_class_id', $classId)->exists(),
+                'subjects'   => $subjects,
+                'subjectIds' => $subjects->pluck('id')->all(),
             ];
-        }
-
-        $minSubjects = (int) $limit->min_subjects;
-        $droppedCourse = null;
-
-        if ($scored->count() > $minSubjects) {
-            $excessCount = $scored->count() - $minSubjects;
-            $sorted = $scored->sortBy('final_obtained');
-            $droppedKeys = $sorted->keys()->take($excessCount)->toArray();
-            $droppedCourse = $results[$droppedKeys[0]]['course_name'] ?? null;
-            $adjustedTotal = $scored->except($droppedKeys)->sum('final_obtained');
-        } else {
-            $adjustedTotal = $scored->sum('final_obtained');
-        }
-
-        return [
-            'adjusted_total'  => $adjustedTotal,
-            'average_divisor' => $minSubjects > 0 ? $minSubjects : 1,
-            'dropped_course'  => $droppedCourse,
-        ];
+        })();
     }
 }
