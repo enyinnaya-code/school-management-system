@@ -2,7 +2,7 @@
 @section('title', 'Student Life')
 @section('description', 'Student life at ' . school_name() . ': moral formation, social and emotional intelligence, digital skills and craft, music and sports.')
 @section('content')
-<div class="pagehead photo" style="--img:url('{{ asset('uploads/site/school-students-group.jpg') }}')"><div class="wrap"><h1>Student Life</h1><div class="crumbs"><a href="{{ route('site.home') }}">Home</a> / Student Life</div></div></div>
+<div class="pagehead photo" style="--img:url('{{ asset('uploads/site/demo-11-computer-lab.jpg') }}')"><div class="wrap"><h1>Student Life</h1><div class="crumbs"><a href="{{ route('site.home') }}">Home</a> / Student Life</div></div></div>
 
 <section class="sec reveal">
     <div class="wrap cols wide">
@@ -12,7 +12,7 @@
             <p>At {{ school_name() }}, school is more than lessons. Alongside strong academics, every child grows in character, confidence and creativity, supported by caring teachers and a community built on respect.</p>
             <p>Our programme gives students many ways to discover what they enjoy, to work in teams, to lead, and to serve others.</p>
         </div>
-        <img class="photo" src="{{ asset('uploads/site/classroom-uniforms.jpg') }}" alt="Pupils in class" style="max-height:340px">
+        <img class="photo" src="{{ asset('uploads/site/demo-09-microscope.jpg') }}" alt="Pupils in class" style="max-height:340px">
     </div>
 </section>
 

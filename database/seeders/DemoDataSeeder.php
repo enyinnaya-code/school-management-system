@@ -247,7 +247,7 @@ Enugu, Nigeria";
             'diocese' => 'Est. 2005',
             'tagline' => 'Academic Excellence, Moral Formation, Service',
             'phone' => '08012345678, 09012345678',
-            'hero_image' => 'uploads/site/school-students-group.jpg',
+            'hero_image' => 'uploads/site/demo-01-classroom-lesson.jpg',
         ];
         foreach ($values as $k => $v) {
             SiteSetting::put($k, $v);
@@ -258,18 +258,24 @@ Enugu, Nigeria";
     private function gallery(): void
     {
         $photos = [
-            ['students-group', 'Our secondary students'],
-            ['kids-group', 'Our nursery and primary pupils'],
-            ['students-girls', 'Students in uniform'],
-            ['kids-front', 'Pupils on their first day'],
-            ['students-full', 'Our students'],
-            ['kids-full', 'Pupils with their school bags'],
-            ['classroom-uniforms', 'Pupils in the classroom'],
-            ['classroom-group', 'Learning together'],
+            ['demo-01-classroom-lesson', 'Classroom lesson'],
+            ['demo-02-girls-reading', 'Girls reading together'],
+            ['demo-03-students-uniform', 'Students in uniform'],
+            ['demo-04-pupil-desk', 'Pupil at his desk'],
+            ['demo-05-group-study', 'Group study'],
+            ['demo-06-students-laptops', 'Students with laptops'],
+            ['demo-07-library', 'The school library'],
+            ['demo-08-science-lab', 'Science laboratory'],
+            ['demo-09-microscope', 'Microscope practical'],
+            ['demo-10-track-sports', 'Track and field'],
+            ['demo-11-computer-lab', 'Computer lab'],
+            ['demo-12-happy-pupils', 'Happy pupils'],
+            ['demo-13-break-time', 'Break time'],
+            ['demo-14-school-building', 'Our school building'],
         ];
         foreach ($photos as [$file, $caption]) {
-            if (is_file(public_path("uploads/site/school-{$file}.jpg"))) {
-                DB::table('site_gallery')->insert(['caption' => $caption, 'album' => 'School life', 'image' => "uploads/site/school-{$file}.jpg", 'created_at' => now(), 'updated_at' => now()]);
+            if (is_file(public_path("uploads/site/{$file}.jpg"))) {
+                DB::table('site_gallery')->insert(['caption' => $caption, 'album' => 'School life', 'image' => "uploads/site/{$file}.jpg", 'created_at' => now(), 'updated_at' => now()]);
             }
         }
     }

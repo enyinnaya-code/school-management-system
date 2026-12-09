@@ -1,7 +1,7 @@
 @extends('website.layout')
 @section('title', 'About Us')
 @section('content')
-<div class="pagehead photo" style="--img:url('{{ asset('uploads/site/school-students-full.jpg') }}')"><div class="wrap"><h1>About Us</h1><div class="crumbs"><a href="{{ route('site.home') }}">Home</a> / About Us</div></div></div>
+<div class="pagehead photo" style="--img:url('{{ asset('uploads/site/demo-03-students-uniform.jpg') }}')"><div class="wrap"><h1>About Us</h1><div class="crumbs"><a href="{{ route('site.home') }}">Home</a> / About Us</div></div></div>
 
 <section class="sec" id="story">
     <div class="wrap cols wide">
@@ -15,7 +15,7 @@
             @endif
         </div>
         <div>
-            <img class="photo" src="{{ asset('uploads/site/school-students-group.jpg') }}" alt="Our students" style="margin-bottom:1.2rem">
+            <img class="photo" src="{{ asset('uploads/site/demo-05-group-study.jpg') }}" alt="Our students" style="margin-bottom:1.2rem">
             <div class="side">
             <h4>On this page</h4>
             <a href="#story">Our Story</a><a href="#principal">Principal's Message</a><a href="#mission">Mission &amp; Values</a>
@@ -28,7 +28,7 @@
     <div class="wrap cols">
         <div>
             @if($site['principal_photo'])<img src="{{ asset($site['principal_photo']) }}" alt="Principal" style="border:1px solid var(--line);width:100%;max-height:460px;object-fit:cover">
-            @else<img class="photo" src="{{ asset('uploads/site/school-kids-front.jpg') }}" alt="Our pupils" style="max-height:460px">@endif
+            @else<img class="photo" src="{{ asset('uploads/site/demo-12-happy-pupils.jpg') }}" alt="Our pupils" style="max-height:460px">@endif
         </div>
         <div class="prose">
             <h2 style="margin-bottom:1rem">Principal's Message</h2>

@@ -1,7 +1,7 @@
 @extends('website.layout')
 @section('title', 'Admissions')
 @section('content')
-<div class="pagehead photo" style="--img:url('{{ asset('uploads/site/school-kids-group.jpg') }}')"><div class="wrap"><h1>Admissions</h1><div class="crumbs"><a href="{{ route('site.home') }}">Home</a> / Admissions</div></div></div>
+<div class="pagehead photo" style="--img:url('{{ asset('uploads/site/demo-13-break-time.jpg') }}')"><div class="wrap"><h1>Admissions</h1><div class="crumbs"><a href="{{ route('site.home') }}">Home</a> / Admissions</div></div></div>
 
 <section class="sec" id="process">
     <div class="wrap cols wide">
@@ -16,7 +16,7 @@
             <p>The admissions office is open {{ $site['office_hours'] }}. @if($site['phone'])Call {{ $site['phone'] }} for any question.@endif</p>
         </div>
         <div>
-            <img class="photo" src="{{ asset('uploads/site/school-students-girls.jpg') }}" alt="Our students" style="max-height:300px;margin-bottom:1.2rem;object-position:top">
+            <img class="photo" src="{{ asset('uploads/site/demo-02-girls-reading.jpg') }}" alt="Our students" style="max-height:300px;margin-bottom:1.2rem;object-position:top">
             <div class="side">
                 <h4>Admissions</h4>
                 <a href="#process">How to apply</a><a href="#apply">Apply online</a><a href="{{ route('site.contact') }}">Contact the school</a>

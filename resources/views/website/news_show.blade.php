@@ -2,7 +2,7 @@
 @section('title', $post->headline)
 @section('description', \Illuminate\Support\Str::limit($post->plain, 150))
 @section('content')
-<div class="pagehead photo" style="--img:url('{{ asset('uploads/site/school-students-group.jpg') }}')"><div class="wrap"><h1>School News</h1><div class="crumbs"><a href="{{ route('site.home') }}">Home</a> / <a href="{{ route('site.news') }}">News</a> / {{ $post->created_at->format('j F Y') }}</div></div></div>
+<div class="pagehead photo" style="--img:url('{{ asset('uploads/site/demo-01-classroom-lesson.jpg') }}')"><div class="wrap"><h1>School News</h1><div class="crumbs"><a href="{{ route('site.home') }}">Home</a> / <a href="{{ route('site.news') }}">News</a> / {{ $post->created_at->format('j F Y') }}</div></div></div>
 <section class="sec">
     <div class="wrap cols wide">
         <article class="prose">
