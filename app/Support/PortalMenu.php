@@ -167,6 +167,7 @@ class PortalMenu
             ]],
             'settings' => ['roles' => self::SCHOOL, 'tabs' => [
                 ['label' => 'School', 'route' => 'settings.school', 'match' => ['settings.school', 'settings.school.update']],
+                ['label' => 'Report Signatures', 'route' => 'settings.signatures', 'roles' => [1, 2], 'match' => ['settings.signatures', 'settings.signatures.*']],
                 ['label' => 'Academic Sessions', 'route' => 'sessions.index', 'match' => ['sessions.*'], 'action' => ['+ Set Current Session', 'sessions.create']],
                 ['label' => 'Result Sheets', 'route' => 'result_sheets.index', 'match' => ['result_sheets.*', 'results.settings.primaryResultClass', 'results.settings.savePrimaryResultClass', 'results.settings.customSubjectNo', 'results.settings.saveCustomSubjectNo', 'results.settings.getClassesBySection'], 'action' => ['+ Custom Result Sheet', 'result_sheets.create']],
                 ['label' => 'Result Access', 'route' => 'results.settings.index', 'roles' => [1, 2], 'match' => ['results.settings.index', 'results.settings.bulkBlock', 'results.settings.bulkUnblock', 'results.settings.saveTermSettings', 'results.settings.toggleBlock']],

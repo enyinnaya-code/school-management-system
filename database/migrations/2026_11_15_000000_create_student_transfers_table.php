@@ -8,6 +8,11 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // The live site already has this table (created before migrations were tracked there): nothing to do.
+        if (Schema::hasTable('student_transfers')) {
+            return;
+        }
+
         Schema::create('student_transfers', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('student_id')->index();

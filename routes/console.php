@@ -26,3 +26,22 @@ Artisan::command('messages:send', function () {
 })->purpose('Send the next batch of any messages that are still going out');
 
 \Illuminate\Support\Facades\Schedule::command('messages:send')->everyMinute()->withoutOverlapping();
+
+// Loads the three report card signatures kept in database/signatures (nursery.png, primary.png, secondary.png)
+// as the current signatures. They can be replaced any time in Settings > Report Signatures.
+Artisan::command('signatures:install {--force : replace signatures that are already set}', function () {
+    foreach (\App\Support\ReportSignatures::LEVELS as $level => $label) {
+        $file = database_path("signatures/{$level}.png");
+        if (!is_file($file)) {
+            $this->warn("{$label}: {$file} not found, skipped.");
+            continue;
+        }
+        if (\App\Support\ReportSignatures::path($level) && !$this->option('force')) {
+            $this->line("{$label}: already set, left as it is (use --force to replace).");
+            continue;
+        }
+        $upload = new \Illuminate\Http\UploadedFile($file, "{$level}.png", 'image/png', null, true);
+        $transparent = \App\Support\ReportSignatures::store($level, $upload);
+        $this->info("{$label}: signature installed" . ($transparent ? ' (transparent).' : ' (solid background!).'));
+    }
+})->purpose('Install the report card signatures from database/signatures');

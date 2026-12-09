@@ -1106,6 +1106,7 @@ class TestController extends Controller
         foreach ($test->classes as $class) {
             $classStudents = User::where('class_id', $class->id)
                 ->where('user_type', 4)
+                ->tap(fn ($q) => \App\Services\TransferGuard::hide($q))
                 ->select('id', 'name', 'admission_no', 'class_id')
                 ->get()
                 ->map(function ($student) use ($class) {

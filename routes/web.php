@@ -790,6 +790,10 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/school-settings', [SchoolSettingController::class, 'update'])
         ->name('settings.school.update');
 
+    // Report card signatures (nursery head, primary head master/mistress, secondary principal)
+    Route::get('/report-signatures', [\App\Http\Controllers\ReportSignatureController::class, 'index'])->name('settings.signatures');
+    Route::post('/report-signatures', [\App\Http\Controllers\ReportSignatureController::class, 'save'])->name('settings.signatures.save');
+
 
     // School fees
     Route::prefix('fees')->name('fees.')->group(function () {

@@ -10,119 +10,10 @@
                     ? asset('storage/logos/' . $settings->logo)
                     : asset('images/school_management_logo__1_-removebg-preview.png');
 
-                /**
-                 * ────────────────────────────────────────────────────────
-                 *  AUTO-GENERATED REMARKS
-                 *  Used only when $teacherRemark / $headmasterRemark /
-                 *  $principalRemark are empty/null.
-                 *
-                 *  Grade scale:
-                 *  A 70–100 Excellent | B 60–69 Very Good | C 50–59 Good
-                 *  D 45–49 Pass | E 40–44 Below Average | F 0–39 Fail
-                 * ────────────────────────────────────────────────────────
-                 */
-                $firstName = $student->name ? explode(' ', trim($student->name))[0] : 'The student';
-
-                // Pools of remarks per grade so it doesn't feel robotic if printed for a whole class.
-                $teacherRemarkPool = [
-                    'A' => [
-                        "{$firstName} has performed excellently this term. Keep up the outstanding work!",
-                        "An excellent result. {$firstName} shows great commitment to academic work.",
-                        "Outstanding performance. {$firstName} is a role model to peers.",
-                    ],
-                    'B' => [
-                        "{$firstName} put in a very good performance this term.",
-                        "Very good result. With a little more effort, {$firstName} can attain excellence.",
-                        "A commendable performance. Keep pushing, {$firstName}.",
-                    ],
-                    'C' => [
-                        "{$firstName} had a good term overall, but there is room for improvement.",
-                        "A fairly good result. {$firstName} needs to put in more effort.",
-                        "Good effort shown. {$firstName} should aim higher next term.",
-                    ],
-                    'D' => [
-                        "{$firstName} managed a pass this term but must work harder.",
-                        "This is a fair result. {$firstName} needs to be more serious with studies.",
-                        "{$firstName} can do better with increased effort and attention in class.",
-                    ],
-                    'E' => [
-                        "{$firstName}'s performance this term is below average and needs urgent attention.",
-                        "{$firstName} must put in a lot more effort to improve academic performance.",
-                        "Below average result. {$firstName} requires close monitoring and extra study time.",
-                    ],
-                    'F' => [
-                        "{$firstName} performed poorly this term and needs serious academic support.",
-                        "This is an unsatisfactory result. Urgent intervention is required for {$firstName}.",
-                        "{$firstName} must dedicate significantly more time and effort to studies.",
-                    ],
-                ];
-
-                $headRemarkPool = [
-                    'A' => [
-                        "Excellent performance. Keep it up.",
-                        "A brilliant result. Well done.",
-                        "Excellent! Continue in this direction.",
-                    ],
-                    'B' => [
-                        "Very good performance. Well done.",
-                        "Good result, aim for excellence next term.",
-                        "A commendable result overall.",
-                    ],
-                    'C' => [
-                        "Good result, more effort is encouraged.",
-                        "Satisfactory performance. Can do better.",
-                        "Fair result, more focus is needed.",
-                    ],
-                    'D' => [
-                        "A pass. Much more effort is required.",
-                        "Needs to work harder next term.",
-                        "More diligence is required going forward.",
-                    ],
-                    'E' => [
-                        "Below average. Needs close supervision.",
-                        "Performance needs urgent improvement.",
-                        "More effort and support are required.",
-                    ],
-                    'F' => [
-                        "Unsatisfactory. Requires urgent attention.",
-                        "Serious improvement is needed next term.",
-                        "Needs immediate academic intervention.",
-                    ],
-                ];
-
-                $gradeKey = isset($overallGrade) ? strtoupper(trim($overallGrade)) : null;
-
-                // Pick deterministically per student (so re-rendering the same report gives the same remark)
-                // rather than randomly on every page load.
-                $seed = isset($student->id) ? (int) $student->id : 0;
-
-                $generatedTeacherRemark = 'No remark available.';
-                $generatedHeadRemark = 'No remark available.';
-
-                if ($gradeKey && isset($teacherRemarkPool[$gradeKey])) {
-                    $pool = $teacherRemarkPool[$gradeKey];
-                    $generatedTeacherRemark = $pool[$seed % count($pool)];
-
-                    $headPool = $headRemarkPool[$gradeKey];
-                    $generatedHeadRemark = $headPool[$seed % count($headPool)];
-                } elseif (isset($overallAverage)) {
-                    // Fallback if $overallGrade isn't set but $overallAverage is — derive grade from score.
-                    $avg = (float) $overallAverage;
-                    $gradeKey = $avg >= 70 ? 'A'
-                        : ($avg >= 60 ? 'B'
-                        : ($avg >= 50 ? 'C'
-                        : ($avg >= 45 ? 'D'
-                        : ($avg >= 40 ? 'E' : 'F'))));
-
-                    $pool = $teacherRemarkPool[$gradeKey];
-                    $generatedTeacherRemark = $pool[$seed % count($pool)];
-
-                    $headPool = $headRemarkPool[$gradeKey];
-                    $generatedHeadRemark = $headPool[$seed % count($headPool)];
-                }
-
-                // Principal's remark reuses the same pool as headmaster/mistress (same tone/length).
-                $generatedPrincipalRemark = $generatedHeadRemark;
+                // Automatic remarks, used only when nobody has typed one (see App\Support\ReportComments).
+                $generatedTeacherRemark = \App\Support\ReportComments::teacher($overallAverage ?? null);
+                $generatedHeadRemark = \App\Support\ReportComments::head($overallAverage ?? null);
+                $generatedPrincipalRemark = \App\Support\ReportComments::principal($overallAverage ?? null);
             @endphp
             <img src="{{ $logoPath }}" alt="School Logo"
                 style="width: 90px; height: 90px; object-fit: contain;">
@@ -334,7 +225,7 @@
                         PRINCIPAL'S SIGNATURE & STAMP
                     @endif
                 </div>
-                <div style="height: 40px; margin-top: 10px; border-bottom: 1px solid #000;"></div>
+                @include('partials.report_signature', ['level' => (isset($isPrimary) && $isPrimary) ? 'primary' : 'secondary'])
             </div>
 
         </div>{{-- /left --}}

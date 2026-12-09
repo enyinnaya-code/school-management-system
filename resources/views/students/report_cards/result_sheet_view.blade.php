@@ -492,7 +492,9 @@
                 @if($ff['footer_headmistress'] ?? false)
                 <div class="footer-cell">
                     <span class="f-label">Headmistress' Signature:</span>
-                    <span class="sig-line"></span>
+                    <span class="sig-line" style="position:relative; min-height:46px;">@if($nurserySig = \App\Support\ReportSignatures::dataUri('nursery'))<img src="{{ $nurserySig }}" alt="Signature" style="position:absolute; left:8px; bottom:1px; height:44px; max-width:70%; object-fit:contain;">@endif</span>
+                    @if($nurseryName = \App\Support\ReportSignatures::name('nursery'))<span style="font-size:11px; font-weight:bold; display:block;">{{ $nurseryName }}</span>@endif
+                    @if(\App\Models\AppSetting::get('sig_nursery_title'))<span style="font-size:11px; display:block;">{{ \App\Support\ReportSignatures::title('nursery') }}</span>@endif
                 </div>
                 @endif
             </div>

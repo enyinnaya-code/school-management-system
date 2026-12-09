@@ -77,6 +77,7 @@ class StudentAttendanceController extends Controller
     {
         $query = User::where('class_id', $request->class_id)
             ->where('user_type', 4)
+            ->tap(fn ($q) => \App\Services\TransferGuard::hide($q))
             ->select('id', 'name');
 
         if ($request->session_id && $request->term_id && $request->attendance_date) {
@@ -117,6 +118,11 @@ class StudentAttendanceController extends Controller
         $createdCount = 0;
 
         foreach ($request->attendances as $attendance) {
+            // a transferred student cannot be marked by teachers, even if the request names them
+            if (\App\Services\TransferGuard::appliesTo() && \App\Services\TransferGuard::isTransferred((int) $attendance['student_id'])) {
+                continue;
+            }
+
             $exists = StudentAttendance::where('student_id', $attendance['student_id'])
                 ->where('date', $dateString)
                 ->where('session_id', $request->session_id)
@@ -229,6 +235,7 @@ class StudentAttendanceController extends Controller
 
             $students = User::where('class_id', $classId)
                 ->where('user_type', 4)
+                ->tap(fn ($q) => \App\Services\TransferGuard::hide($q))
                 ->get();
 
             $attendanceRecords = StudentAttendance::where('class_id', $classId)

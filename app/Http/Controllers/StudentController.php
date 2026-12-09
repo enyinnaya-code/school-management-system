@@ -503,6 +503,7 @@ class StudentController extends Controller
     public function profile($id)
     {
         $authUser = Auth::user();
+        \App\Services\TransferGuard::deny((int) $id);
 
         if ($authUser->user_type == 4 && $authUser->id != $id) {
             abort(403, 'You are not authorized to view this profile.');
@@ -546,6 +547,7 @@ class StudentController extends Controller
             abort(403, 'Unauthorized access.');
         }
 
+        \App\Services\TransferGuard::deny((int) $id);
         $student = User::where('user_type', 4)->with(['class.section'])->findOrFail($id);
 
         $subjects = collect();
@@ -698,6 +700,7 @@ class StudentController extends Controller
 
         // Base query: only students in teacher's assigned classes
         $query = User::where('user_type', 4)
+            ->tap(fn ($q) => \App\Services\TransferGuard::hide($q))
             ->whereIn('class_id', $assignedClassIds);
 
         // Apply class filter if selected

@@ -323,7 +323,7 @@ class ResultSheetController extends Controller
         $subjects = $service->loadTemplateStructure($templateId);
 
         $students = count($template->applicable_classes)
-            ? User::with('schoolClass')->where('user_type', 4)
+            ? User::with('schoolClass')->where('user_type', 4)->tap(fn ($q) => \App\Services\TransferGuard::hide($q))
             ->whereIn('class_id', $template->applicable_classes)->orderBy('name')->get()
             : collect();
 
@@ -395,10 +395,13 @@ class ResultSheetController extends Controller
         $selectedClass   = $selectedClassId ? SchoolClass::find($selectedClassId) : null;
 
         $students = $selectedClass
-            ? User::where('user_type', 4)->where('class_id', $selectedClass->id)->orderBy('name')->get()
+            ? User::where('user_type', 4)->where('class_id', $selectedClass->id)->tap(fn ($q) => \App\Services\TransferGuard::hide($q))->orderBy('name')->get()
             : collect();
 
         $selectedStudentId = $request->input('student_id');
+        if ($selectedStudentId) {
+            \App\Services\TransferGuard::deny((int) $selectedStudentId);
+        }
         $selectedStudent   = $selectedStudentId ? User::find($selectedStudentId) : null;
 
         $service  = new ResultSheetService();
@@ -454,6 +457,8 @@ class ResultSheetController extends Controller
             'ratings'    => 'nullable|array',
         ]);
 
+        \App\Services\TransferGuard::deny((int) $request->student_id);
+
         $ratings   = $request->input('ratings', []);
         $studentId = $request->student_id;
         $sessionId = $request->session_id;
@@ -498,6 +503,7 @@ class ResultSheetController extends Controller
         }
 
         $student = User::findOrFail($studentId);
+        \App\Services\TransferGuard::deny($student);
         $class   = SchoolClass::find($student->class_id);
         $section = Section::find($class?->section_id);
 

@@ -204,6 +204,7 @@ class ResultsController extends Controller
     {
         $classStudentIds = User::where('user_type', 4)
             ->where('class_id', $classId)
+            ->tap(fn ($q) => \App\Services\TransferGuard::hide($q))
             ->orderBy('name')
             ->pluck('id')
             ->values();
@@ -232,6 +233,7 @@ class ResultsController extends Controller
     public function studentResultUpload($studentId, Request $request)
     {
         $student = User::where('user_type', 4)->findOrFail($studentId);
+        \App\Services\TransferGuard::deny($student);
         $class   = SchoolClass::findOrFail($student->class_id);
         $section = Section::find($class->section_id);
         $user    = Auth::user();
@@ -439,6 +441,7 @@ class ResultsController extends Controller
 
         $students = User::where('user_type', 4)
             ->where('class_id', $request->class_id)
+            ->tap(fn ($q) => \App\Services\TransferGuard::hide($q))
             ->orderBy('name')
             ->select(
                 'id',
@@ -505,6 +508,7 @@ class ResultsController extends Controller
 
         $students = User::where('user_type', 4)
             ->where('class_id', $class_id)
+            ->tap(fn ($q) => \App\Services\TransferGuard::hide($q))
             ->orderBy('name')
             ->select(
                 'id',
@@ -540,6 +544,8 @@ class ResultsController extends Controller
 
     public function saveStudentSheetRatings(Request $request, $studentId, $templateId)
     {
+        \App\Services\TransferGuard::deny((int) $studentId);
+
         $request->validate([
             'session_id'     => 'required|exists:school_sessions,id',
             'term_id'        => 'required|exists:terms,id',
@@ -592,6 +598,7 @@ class ResultsController extends Controller
     public function saveStudentResults(Request $request, $studentId)
     {
         $student = User::where('user_type', 4)->findOrFail($studentId);
+        \App\Services\TransferGuard::deny($student);
         $class   = SchoolClass::findOrFail($student->class_id);
         $user    = Auth::user();
 
@@ -1049,7 +1056,7 @@ class ResultsController extends Controller
 
         // Fetch students - those who were in this class during the selected
         // session, which can differ from who is in it now after promotions.
-        $studentsQuery = User::where('user_type', 4);
+        $studentsQuery = User::where('user_type', 4)->tap(fn ($q) => \App\Services\TransferGuard::hide($q));
         if ($selectedSession) {
             $studentsQuery->whereIn(
                 'id',
@@ -1094,6 +1101,7 @@ class ResultsController extends Controller
     public function printStudentSheet(Request $request, $studentId)
     {
         $student = User::where('user_type', 4)->findOrFail($studentId);
+        \App\Services\TransferGuard::deny($student);
 
         // Respect session/term passed from the filter
         $currentSession = $request->input('session_id')
@@ -1182,6 +1190,7 @@ class ResultsController extends Controller
     public function printStudent($studentId, Request $request, $action = 'stream')
     {
         $student = User::where('user_type', 4)->findOrFail($studentId);
+        \App\Services\TransferGuard::deny($student);
 
         $sessionId = $request->query('session_id');
         $termId    = $request->query('term_id');
@@ -1733,6 +1742,7 @@ class ResultsController extends Controller
     public function editRemarks($studentId)
     {
         $student = User::where('user_type', 4)->findOrFail($studentId);
+        \App\Services\TransferGuard::deny($student);
         $class   = SchoolClass::findOrFail($student->class_id);
         $section = Section::find($class->section_id);
 
@@ -1775,6 +1785,7 @@ class ResultsController extends Controller
     public function updateRemarks(Request $request, $studentId)
     {
         $student = User::where('user_type', 4)->findOrFail($studentId);
+        \App\Services\TransferGuard::deny($student);
         $class   = SchoolClass::findOrFail($student->class_id);
 
         $currentSession = Session::where('is_current', true)->first();
@@ -1993,6 +2004,7 @@ class ResultsController extends Controller
     private function rosterFor(int $classId, int $sessionId)
     {
         return User::where('user_type', 4)
+            ->tap(fn ($q) => \App\Services\TransferGuard::hide($q))
             ->whereIn('id', app(StudentClassHistory::class)->studentIdsInClass($classId, $sessionId))
             ->orderBy('name')
             ->get();
@@ -2093,6 +2105,7 @@ class ResultsController extends Controller
     public function printTranscript($studentId, $action = 'stream')
     {
         $student = User::where('user_type', 4)->findOrFail($studentId);
+        \App\Services\TransferGuard::deny($student);
         $class = SchoolClass::findOrFail($student->class_id);
         $section = Section::find($class->section_id);
 
@@ -2182,6 +2195,7 @@ class ResultsController extends Controller
     public function savePrimaryStudentResults(Request $request, $studentId)
     {
         $student = User::where('user_type', 4)->findOrFail($studentId);
+        \App\Services\TransferGuard::deny($student);
         $class   = SchoolClass::findOrFail($student->class_id);
         $user    = Auth::user();
 
