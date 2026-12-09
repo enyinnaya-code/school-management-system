@@ -25,7 +25,14 @@ class SessionController extends Controller
     {
         $currentSession = Session::where('is_current', true)->with('terms')->first();
 
-        return view('set_session', compact('currentSession'));
+        // which classes still have students waiting to be promoted for the session that would be closed
+        $closing = $currentSession ?? Session::orderByDesc('id')->first();
+        $guard = app(\App\Services\PromotionGuard::class);
+        $pendingPromotion = $closing ? $guard->pendingByClass($closing->id) : [];
+        $closingName = $closing?->name;
+        $pendingText = $guard->describe($pendingPromotion);
+
+        return view('set_session', compact('currentSession', 'pendingPromotion', 'closingName', 'pendingText'));
     }
 
     public function store(Request $request)
@@ -38,6 +45,17 @@ class SessionController extends Controller
                 'unique:school_sessions,name',
             ],
         ]);
+
+        // Every class must have been promoted for the session being closed before a new one can start.
+        $closing = Session::where('is_current', true)->first() ?? Session::orderByDesc('id')->first();
+        if ($closing) {
+            $guard = app(\App\Services\PromotionGuard::class);
+            $pending = $guard->pendingByClass($closing->id);
+            if ($pending) {
+                return redirect()->route('sessions.create')->withInput()->with('error', 'A new session cannot be added yet. These classes still have students who have not been promoted for '
+                    . $closing->name . ': ' . $guard->describe($pending) . '. Promote them first under Exams & Results > Promote Students.');
+            }
+        }
 
         // Block creation if a current session already exists
         $currentSession = Session::where('is_current', true)->first();

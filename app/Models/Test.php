@@ -9,6 +9,9 @@ class Test extends Model
 {
     use HasFactory;
 
+    /** Minutes after the scheduled start during which a student can still begin the test; after that it is locked. */
+    public const START_GRACE_MINUTES = 30;
+
     protected $fillable = [
         'test_name',
         'test_type',

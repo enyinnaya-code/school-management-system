@@ -27,6 +27,7 @@ class EventController extends Controller
                 'borderColor'     => $event->color,
                 'extendedProps'   => [
                     'description'  => $event->description ?? '',
+                    'is_public'    => (bool) $event->is_public,
                     'created_by'   => $event->created_by,
                     'creator_name' => $event->creator?->name ?? 'Unknown',
                 ],
@@ -59,7 +60,8 @@ class EventController extends Controller
             'start_date'  => $request->start_date,
             'end_date'    => $request->end_date,
             'is_all_day'  => $request->boolean('is_all_day'),
-            'color'       => $request->color ?? '#3788d8',
+            'is_public'   => $request->boolean('is_public'),
+            'color'       => $request->color ?? '#0d1b3e',
         ]);
 
         return response()->json(['success' => true]);
@@ -85,7 +87,7 @@ class EventController extends Controller
             'end_date',
             'is_all_day',
             'color',
-        ]));
+        ]) + ['is_public' => $request->boolean('is_public')]);
 
         return response()->json(['success' => true]);
     }

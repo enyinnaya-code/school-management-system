@@ -32,6 +32,10 @@ class TeacherAttendanceController extends Controller
      */
     public function store(Request $request)
     {
+        if ($blocked = \App\Services\Geofence::guard($request)) {
+            return $blocked;
+        }
+
         $validated = $request->validate([
             'attendance_date' => 'required|date',
             'attendance_time' => 'required',

@@ -28,13 +28,6 @@
                                             @endif
                                         </div>
                                         @endif
-
-                                        @if($student->hostel)
-                                        <div class="m-1">
-                                            <i class="fas fa-home mr-1"></i>
-                                            <strong>Hostel:</strong> {{ $student->hostel->name }}
-                                        </div>
-                                        @endif
                                     </div>
                                 </div>
                             </div>
@@ -276,7 +269,7 @@
                         datasets: [{
                             label: 'Score (%)',
                             data: grades,
-                            borderColor: '#007bff',
+                            borderColor: '#0d1b3e',
                             backgroundColor: 'rgba(0, 123, 255, 0.1)',
                             fill: true,
                             tension: 0.4,

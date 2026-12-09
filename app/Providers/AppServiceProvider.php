@@ -31,6 +31,14 @@ class AppServiceProvider extends ServiceProvider
 {
     Paginator::useBootstrapFour();
 
+    View::composer('website.*', function ($view) {
+        $view->with('site', \App\Models\SiteSetting::allKeyed());
+        // A signed-in visitor goes straight to the portal; everyone else gets the login page.
+        $view->with('portalUrl', Auth::check() ? route('dynamic.dashboard') : route('login'));
+        $view->with('portalLabel', Auth::check() ? 'Go to Portal' : 'Portal Login');
+        $view->with('sections', \App\Models\Section::with(['classes' => fn ($q) => $q->orderBy('id')])->orderBy('id')->get());
+    });
+
     View::composer('includes.right_top_nav', function ($view) {
         if (Auth::check()) {
             $user = \App\Models\User::find(Auth::id());

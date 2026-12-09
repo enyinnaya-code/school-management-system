@@ -17,6 +17,7 @@ class Event extends Model
         'end_date',
         'color',
         'is_all_day',
+        'is_public',
     ];
 
     protected $casts = [

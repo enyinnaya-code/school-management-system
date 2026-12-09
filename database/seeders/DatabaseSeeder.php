@@ -3,21 +3,25 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed the application's database.
+     * First super admin for a fresh install (user_type 1). Change the
+     * password after the first login.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        User::updateOrCreate(
+            ['email' => 'admin@stmarksacademy.test'],
+            [
+                'name' => 'Super Admin',
+                'password' => Hash::make('StMarks@2026'),
+                'user_type' => 1,
+                'is_active' => 1,
+            ]
+        );
     }
 }

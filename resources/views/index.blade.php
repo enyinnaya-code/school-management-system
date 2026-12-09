@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="{{ school_settings()?->logo ? 'has-logo' : '' }}">
 
 <head>
     <meta charset="UTF-8">
@@ -10,8 +10,8 @@
     <link rel="stylesheet" href="{{ asset('css/app.min.css') }}">
     <link rel="stylesheet" href="{{ asset('bundles/bootstrap-social/bootstrap-social.css') }}">
     <!-- Template CSS -->
-    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/components.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}?v=navy1">
+    <link rel="stylesheet" href="{{ asset('css/components.css') }}?v=navy1">
     <!-- Custom style CSS -->
     <link rel="stylesheet" href="{{ asset('css/custom.css') }}">
     
@@ -20,25 +20,32 @@
     
     <!-- Toastr CSS -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/css/toastr.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/portal-theme.css') }}?v=44">
+    <style>
+      /* page loader: the uploaded school logo (see portal-theme.css) */
+      :root{--school-logo:url('{{ school_settings()?->logo ? school_logo() : '' }}')}
+    </style>
 </head>
 
-<body>
+<body class="login-body">
     <div class="loader"></div>
     <div id="app">
-        <section class="section">
-            <div class="container">
-                <div class="row">
-                    <div class="col-12 col-sm-8 offset-sm-2 col-md-6 offset-md-3 col-lg-6 offset-lg-3 col-xl-4 offset-xl-4 mt-5">
-                        <div class="card card-primary">
-                            <div class="card-body">
-                                <form method="POST" action="{{ route('login.submit') }}" class="needs-validation" novalidate="">
+        <div class="login-split">
+            <div class="login-split-form">
+                <div class="login-split-inner">
+                    <form method="POST" action="{{ route('login.submit') }}" class="needs-validation" novalidate="">
                                     @csrf
 
                                     <div class="text-center mb-4">
                                         <!-- Dynamic Logo -->
-                                        <img src="{{ school_logo() }}" 
-                                             alt="{{ school_name() ?? 'School Logo' }}" 
+                                        @if(school_settings()?->logo)
+                                        <img src="{{ school_logo() }}"
+                                             alt="{{ school_name() ?? 'School Logo' }}"
                                              style="width: 80px; height:80px; object-fit: contain;">
+                                        @else
+                                        <div class="crest-sm">{{ collect(preg_split('/\s+/', preg_replace('/[^A-Za-z ]/', '', school_name())))->filter()->map(fn ($w) => strtoupper($w[0]))->take(2)->implode('') }}</div>
+                                        @endif
                                         
                                         <!-- School Name (Optional) -->
                                         <h6 class="mt-2">{{ school_name() }}</h6>
@@ -89,12 +96,11 @@
                                         </button>
                                     </div>
                                 </form>
-                            </div>
-                        </div>
-                    </div>
+                    <a class="back-link" href="{{ route('site.home') }}">&larr; Back to school website</a>
                 </div>
             </div>
-        </section>
+            <div class="login-split-art" aria-hidden="true"></div>
+        </div>
     </div>
 
     <!-- General JS Scripts -->

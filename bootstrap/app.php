@@ -11,7 +11,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Paystack calls this address itself, so it cannot carry a form token (it proves who it is with a signature instead).
+        $middleware->validateCsrfTokens(except: ['paystack/webhook']);
+
         $middleware->web(append: [
+            \App\Http\Middleware\DisabledModules::class,
+            \App\Http\Middleware\PreventDuplicateSubmission::class,
             \App\Http\Middleware\LogUserActivity::class,
         ]);
     })

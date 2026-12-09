@@ -278,7 +278,7 @@
         }
 
         .subject-row.active {
-            border-color: #007bff;
+            border-color: #0d1b3e;
             background: #e8f0fe;
         }
 

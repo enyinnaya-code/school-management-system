@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+
+    /*
+    | Live classes open on this Jitsi server in a new tab. meet.jit.si is free and needs no account
+    | for students; set JITSI_DOMAIN in .env to use your own Jitsi server instead.
+    */
+    'jitsi' => [
+        'domain' => env('JITSI_DOMAIN', 'meet.jit.si'),
+    ],
+
 ];

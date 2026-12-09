@@ -26,12 +26,14 @@
                                     {{-- Reactivate All: only for admins AND only when filtering by suspended --}}
                                     @if(in_array(Auth::user()->user_type, [1, 2]) && request('filter_status') ===
                                     'suspended')
-                                    <form action="{{ route('students.reactivate_all') }}" method="POST"
-                                        onsubmit="return confirm('Are you sure you want to reactivate ALL suspended student accounts?')">
+                                    <form action="{{ route('students.reactivate_all') }}" method="POST">
                                         @csrf
                                         @method('PATCH')
                                         <button type="submit" class="btn btn-success btn-sm mr-2"
-                                            title="Reactivate all suspended students">
+                                            title="Reactivate all suspended students"
+                                            data-confirm-title="Reactivate all suspended students"
+                                            data-confirm="Reactivate ALL suspended student accounts? Every suspended student will be able to sign in again."
+                                            data-confirm-yes="Yes, reactivate all" data-confirm-type="success">
                                             <i class="fas fa-users"></i> Reactivate All Suspended
                                         </button>
                                     </form>
@@ -39,12 +41,14 @@
 
 
                                     @if(in_array(Auth::user()->user_type, [1, 2]))
-                                    <form action="{{ route('students.reset_all_passwords') }}" method="POST"
-                                        onsubmit="return confirm('Are you sure you want to reset ALL student passwords to 12345?')">
+                                    <form action="{{ route('students.reset_all_passwords') }}" method="POST">
                                         @csrf
                                         @method('PATCH')
                                         <button type="submit" class="btn btn-warning btn-sm mr-2"
-                                            title="Reset all student passwords">
+                                            title="Reset all student passwords"
+                                            data-confirm-title="Reset ALL student passwords"
+                                            data-confirm="Reset the password of EVERY student to the default (12345)? Students who changed their password will have to use the default again. This affects all students, not just those on this page."
+                                            data-confirm-yes="Yes, reset all passwords" data-confirm-type="warning">
                                             <i class="fas fa-key"></i> Reset All Passwords
                                         </button>
                                     </form>

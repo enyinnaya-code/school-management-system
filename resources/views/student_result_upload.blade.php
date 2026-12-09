@@ -440,7 +440,7 @@
     }
 
     function gradeColor(grade) {
-        var map = { 'A':'#16a34a', 'B':'#2563eb', 'C':'#0891b2', 'D':'#d97706', 'E':'#6b7280', 'F':'#dc2626' };
+        var map = { 'A':'#16a34a', 'B':'#0d1b3e', 'C':'#0891b2', 'D':'#d97706', 'E':'#6b7280', 'F':'#dc2626' };
         return map[grade] || '#374151';
     }
 

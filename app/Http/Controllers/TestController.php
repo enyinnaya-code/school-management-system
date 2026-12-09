@@ -511,6 +511,18 @@ class TestController extends Controller
                 ->with('error', 'This test is not available.');
         }
 
+        // A new attempt can only begin from the scheduled time until the grace period has run out.
+        if (!$existingExam && $user->user_type == 4) {
+            $opensAt = Carbon::parse($test->scheduled_date);
+            $locksAt = $opensAt->copy()->addMinutes(Test::START_GRACE_MINUTES);
+            if (now()->lt($opensAt)) {
+                return redirect()->route('tests.start')->with('error', 'This test has not opened yet. It starts at ' . $opensAt->format('g:i A') . '.');
+            }
+            if (now()->gt($locksAt)) {
+                return redirect()->route('tests.start')->with('error', 'This test is locked. It started at ' . $opensAt->format('g:i A') . ' and could only be begun within ' . Test::START_GRACE_MINUTES . ' minutes of that time. Please see your teacher.');
+            }
+        }
+
         if (!$existingExam) {
             DB::table('students_exams')->insert([
                 'user_id'    => $user->id,
@@ -736,22 +748,22 @@ class TestController extends Controller
         $studentScore = 0;
         $totalScore = 0;
 
+        // Answers are saved one by one while the student works (and that is what the review page shows), so the
+        // score is worked out from those, with anything sent in the final form taking precedence.
+        $saved = TestSubmission::where('user_id', $user->id)->where('test_id', $test->id)->get()->keyBy('question_id');
+
         foreach ($test->questions as $question) {
             if (!$question->not_question) {
-                $alreadySubmitted = TestSubmission::where([
-                    ['user_id', $user->id],
-                    ['test_id', $test->id],
-                    ['question_id', $question->id],
-                ])->exists();
-
-                $correctAnswer = strtoupper($question->answer);
-                $studentAnswer = isset($submittedAnswers[$question->id])
-                    ? strtoupper($submittedAnswers[$question->id])
+                $correctAnswer = strtoupper((string) $question->answer);
+                $fromForm = isset($submittedAnswers[$question->id]) && $submittedAnswers[$question->id] !== ''
+                    ? strtoupper((string) $submittedAnswers[$question->id])
                     : null;
+                $record = $saved->get($question->id);
+                $studentAnswer = $fromForm ?? ($record && $record->student_answer !== null && $record->student_answer !== '' ? strtoupper($record->student_answer) : null);
 
                 $totalScore += $question->mark;
 
-                if (!$alreadySubmitted) {
+                if (!$record) {
                     TestSubmission::create([
                         'user_id' => $user->id,
                         'class_id' => $user->class_id ?? 1,
@@ -761,6 +773,8 @@ class TestController extends Controller
                         'student_answer' => $studentAnswer,
                         'submitted_at' => now(),
                     ]);
+                } elseif ($fromForm !== null && strtoupper((string) $record->student_answer) !== $fromForm) {
+                    $record->update(['student_answer' => $fromForm, 'answer' => $correctAnswer]);
                 }
 
                 if ($studentAnswer && $studentAnswer === $correctAnswer) {

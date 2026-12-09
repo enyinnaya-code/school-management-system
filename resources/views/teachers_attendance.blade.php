@@ -50,6 +50,7 @@
                                 @if ($currentSession && $currentSession->terms->where('is_current', true)->first())
                                     <form method="POST" action="{{ route('attendance.teachers.store') }}">
                                         @csrf
+                                        @include('attendance._geofence')
                                         <input type="hidden" name="session_id" value="{{ $currentSession->id }}">
                                         <input type="hidden" name="session_term" value="{{ $currentSession->terms->where('is_current', true)->first()->id }}">
 

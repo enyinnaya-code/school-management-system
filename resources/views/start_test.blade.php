@@ -119,7 +119,7 @@
                                                     $now = now();
                                                     $scheduledDate = \Carbon\Carbon::parse($test->scheduled_date);
                                                     $tenMinutesAfter = $scheduledDate->copy()->addMinutes(10);
-                                                    $thirtyMinutesAfter = $scheduledDate->copy()->addMinutes(30);
+                                                    $thirtyMinutesAfter = $scheduledDate->copy()->addMinutes(\App\Models\Test::START_GRACE_MINUTES);
                                                     $testEndTime = $scheduledDate->copy()->addMinutes($test->duration);
                                                     @endphp
 
@@ -154,7 +154,7 @@
                                                     </button>
 
                                                     @else
-                                                    <button class="btn btn-danger btn-sm" disabled>Time has passed (more than 30 mins late).</button>
+                                                    <button class="btn btn-danger btn-sm" disabled>Locked: more than {{ \App\Models\Test::START_GRACE_MINUTES }} mins after the start time.</button>
                                                     @endif
 
                                                 </td>

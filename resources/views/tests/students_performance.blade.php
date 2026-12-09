@@ -6,7 +6,7 @@
     .stat-card p  { margin: 0; font-size: 13px; opacity: 0.9; }
     .bg-took   { background: linear-gradient(135deg, #28a745, #20c997); }
     .bg-missed { background: linear-gradient(135deg, #dc3545, #e74c3c); }
-    .bg-passed { background: linear-gradient(135deg, #007bff, #6610f2); }
+    .bg-passed { background: linear-gradient(135deg, #0d1b3e, #6610f2); }
     .bg-failed { background: linear-gradient(135deg, #fd7e14, #ffc107); }
     .bg-avg    { background: linear-gradient(135deg, #17a2b8, #20c997); }
     .progress  { height: 8px; border-radius: 4px; }

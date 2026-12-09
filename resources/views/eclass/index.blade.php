@@ -14,9 +14,6 @@
                         <div class="card">
                             <div class="card-header d-flex justify-content-between">
                                 <h4>E-Classroom Sessions</h4>
-                                @if(in_array(Auth::user()->user_type, [1,2,3]))
-                                    <a href="{{ route('eclass.create') }}" class="btn btn-primary">Create New Session</a>
-                                @endif
                             </div>
 
                             <div class="card-body">

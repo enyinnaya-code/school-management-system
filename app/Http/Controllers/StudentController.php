@@ -117,10 +117,33 @@ class StudentController extends Controller
         ));
     }
 
-    public function create()
+    public function create(Request $request)
     {
         $sections = Section::all();
-        return view('add_student', compact('sections'));
+
+        // Coming from the website's Admission Applications list: pre-fill the form.
+        $prefill = null;
+        if ($request->filled('application')) {
+            $application = \App\Models\SiteApplication::findOrFail($request->application);
+            $class = SchoolClass::whereRaw('LOWER(TRIM(name)) = ?', [mb_strtolower(trim($application->class_applying))])->first();
+
+            $prefill = [
+                'application_id' => $application->id,
+                'student_name' => $application->child_name,
+                'dob' => $application->date_of_birth->format('Y-m-d'),
+                'gender' => $application->gender,
+                'address' => $application->address,
+                'guardian_name' => $application->parent_name,
+                'guardian_phone' => $application->phone,
+                'guardian_email' => $application->email,
+                'guardian_address' => $application->address,
+                'section_id' => $class?->section_id,
+                'class_id' => $class?->id,
+                'class_applying' => $application->class_applying,
+            ];
+        }
+
+        return view('add_student', compact('sections', 'prefill'));
     }
 
     public function getClasses($section_id)
@@ -329,6 +352,7 @@ class StudentController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
+            'application_id' => 'nullable|exists:site_applications,id',
             'student_name' => 'required|string|max:255',
             'email' => 'nullable|email',
             'dob' => 'required|date',
@@ -345,6 +369,27 @@ class StudentController extends Controller
             'class_id' => 'required|exists:school_classes,id',
         ]);
 
+        // The same student sent twice within minutes (double click, retry, no token) is one student, not two.
+        $recent = User::where('user_type', 4)
+            ->where('name', strtoupper($validated['student_name']))
+            ->where('dob', $validated['dob'])
+            ->where('class_id', $validated['class_id'])
+            ->where('created_at', '>=', now()->subMinutes(10))
+            ->first();
+        if ($recent) {
+            if (!empty($validated['application_id'])) {
+                \App\Models\SiteApplication::whereKey($validated['application_id'])->update(['status' => 'admitted']);
+            }
+
+            return redirect()->route(!empty($validated['application_id']) ? 'admin.site.applications' : 'students.create')
+                ->with('success', "This student was already added (admission no. {$recent->admission_no}).");
+        }
+
+        // The form fills the email in by itself; if it ever arrives blank, build it from the name the same way.
+        if (empty($validated['email'])) {
+            $validated['email'] = strtolower(preg_replace('/[^A-Za-z0-9]/', '', $validated['student_name'])) . '@sms.com';
+        }
+
         // Normalize email
         $normalizedEmail = $this->normalizeStudentEmail($validated['email']);
 
@@ -356,38 +401,49 @@ class StudentController extends Controller
             }
         }
 
-        // Generate admission number
-        $lastAdmission = User::whereNotNull('admission_no')
-            ->orderByRaw("LPAD(admission_no, 4, '0') DESC")
-            ->first();
-
-        $newNumber = $lastAdmission && is_numeric($lastAdmission->admission_no)
-            ? (int)$lastAdmission->admission_no + 1
-            : 1;
-
-        $newAdmissionNo = str_pad($newNumber, 4, '0', STR_PAD_LEFT);
-        while (User::where('admission_no', $newAdmissionNo)->exists()) {
-            $newNumber++;
+        // Two people adding students at the same moment must never get the same admission number:
+        // the unique index decides, and the loser simply takes the next number.
+        $student = null;
+        for ($attempt = 0; $attempt < 5 && !$student; $attempt++) {
+            $lastAdmission = User::whereNotNull('admission_no')
+                ->orderByRaw("LPAD(admission_no, 4, '0') DESC")
+                ->first();
+            $newNumber = $lastAdmission && is_numeric($lastAdmission->admission_no)
+                ? (int)$lastAdmission->admission_no + 1
+                : 1;
             $newAdmissionNo = str_pad($newNumber, 4, '0', STR_PAD_LEFT);
+
+            try {
+                $student = User::create([
+                    'name' => strtoupper($validated['student_name']),
+                    'email' => $normalizedEmail,
+                    'admission_no' => $newAdmissionNo,
+                    'dob' => $validated['dob'],
+                    'phone' => $validated['phone'],
+                    'gender' => $validated['gender'],
+                    'address' => $validated['address'],
+                    'guardian_name' => $validated['guardian_name'],
+                    'guardian_phone' => $validated['guardian_phone'],
+                    'guardian_email' => $validated['guardian_email'],
+                    'guardian_address' => $validated['guardian_address'],
+                    'section' => $validated['section_id'],
+                    'class_id' => $validated['class_id'],
+                    'user_type' => 4,
+                    'password' => bcrypt('12345'),
+                ]);
+            } catch (\Illuminate\Database\QueryException $e) {
+                if (!str_contains($e->getMessage(), 'admission_no') || $attempt === 4) {
+                    throw $e;
+                }
+            }
         }
 
-        User::create([
-            'name' => strtoupper($validated['student_name']),
-            'email' => $normalizedEmail,
-            'admission_no' => $newAdmissionNo,
-            'dob' => $validated['dob'],
-            'phone' => $validated['phone'],
-            'gender' => $validated['gender'],
-            'address' => $validated['address'],
-            'guardian_name' => $validated['guardian_name'],
-            'guardian_phone' => $validated['guardian_phone'],
-            'guardian_email' => $validated['guardian_email'],
-            'guardian_address' => $validated['guardian_address'],
-            'section' => $validated['section_id'],
-            'class_id' => $validated['class_id'],
-            'user_type' => 4,
-            'password' => bcrypt('12345'),
-        ]);
+        if (!empty($validated['application_id'])) {
+            \App\Models\SiteApplication::whereKey($validated['application_id'])->update(['status' => 'admitted']);
+
+            return redirect()->route('admin.site.applications')
+                ->with('success', "Student created (admission no. {$student->admission_no}) and the application marked admitted.");
+        }
 
         return redirect()->route('students.create')->with('success', 'Student added successfully.');
     }
@@ -923,6 +979,27 @@ class StudentController extends Controller
     /**
      * Process promotion for multiple classes with capacity management and tracking
      */
+    /** Early warning for the promotion screen: would these destination classes be refused? */
+    public function checkPromotionDestinations(Request $request)
+    {
+        $data = $request->validate([
+            'session_id' => 'required|integer',
+            'source_ids' => 'required|array',
+            'source_ids.*' => 'integer',
+            'dest_ids' => 'nullable|array',
+            'dest_ids.*' => 'integer',
+        ]);
+        $guard = app(\App\Services\PromotionGuard::class);
+        $inBatch = User::where('user_type', 4)->where('is_active', 1)->whereIn('class_id', $data['source_ids'])->pluck('id')->all();
+        $blocked = $guard->pendingByClass((int) $data['session_id'], $data['dest_ids'] ?? [], $inBatch);
+
+        return response()->json([
+            'ok' => !$blocked,
+            'blocked' => $blocked,
+            'message' => $blocked ? 'These classes still have students who have not been promoted, so they cannot receive new students yet: ' . $guard->describe($blocked) . '. Promote those classes first (start from the top class and work down), or select them in this promotion too.' : '',
+        ]);
+    }
+
     public function processPromotionEnhanced(Request $request)
     {
         $request->validate([
@@ -941,6 +1018,19 @@ class StudentController extends Controller
             // Set when the user manually promoted a student past a full class.
             'students.*.override' => 'nullable|boolean',
         ]);
+
+        // A class can only receive promoted students once everyone already in it has been promoted for this session
+        // (the students in this very batch are being dealt with now, so they don't count).
+        $destinationIds = collect($request->students)->pluck('next_class_id')
+            ->filter(fn ($id) => is_numeric($id))->map(fn ($id) => (int) $id)->unique()->values()->all();
+        if ($destinationIds) {
+            $guard = app(\App\Services\PromotionGuard::class);
+            $blocked = $guard->pendingByClass((int) $request->session_id, $destinationIds, collect($request->students)->pluck('student_id')->map(fn ($i) => (int) $i)->all());
+            if ($blocked) {
+                return redirect()->back()->withInput()->with('error', 'Promotion stopped. These classes still have students who have not been promoted, so they cannot receive new students yet: '
+                    . $guard->describe($blocked) . '. Promote those classes first (start from the top class and work down), or include them in this promotion.');
+            }
+        }
 
         DB::beginTransaction();
         try {

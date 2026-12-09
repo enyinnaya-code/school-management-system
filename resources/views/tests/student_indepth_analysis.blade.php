@@ -119,7 +119,7 @@
                                 </div>
                                 <div class="col-6 col-md-3 mb-3">
                                     <div class="analysis-stat"
-                                         style="background:linear-gradient(135deg,#007bff,#6610f2);">
+                                         style="background:linear-gradient(135deg,#0d1b3e,#6610f2);">
                                         <h3>{{ $timeSpent ?? '-' }}</h3>
                                         <p>Time Spent</p>
                                     </div>

@@ -33,7 +33,11 @@
                                         @error('content') <div class="text-danger mt-1">{{ $message }}</div> @enderror
                                     </div>
 
-                                    
+                                    <div class="custom-control custom-checkbox mb-4">
+                                        <input type="checkbox" class="custom-control-input" id="is_public" name="is_public" value="1" {{ old('is_public', $announcement->is_public) ? 'checked' : '' }}>
+                                        <label class="custom-control-label" for="is_public">Also show this on the public school website (News)</label>
+                                    </div>
+
                                     <button type="submit" class="btn btn-primary">Update Announcement</button>
                                     <a href="{{ route('announcements.index') }}" class="btn btn-secondary ml-2">Back</a>
                                 </div>

@@ -628,7 +628,7 @@
         }
 
         .step.active .step-number {
-            background: #007bff;
+            background: #0d1b3e;
             color: white;
         }
 
@@ -665,23 +665,23 @@
         }
 
         .promotion-type-card:hover {
-            border-color: #007bff;
+            border-color: #0d1b3e;
             box-shadow: 0 4px 12px rgba(0, 123, 255, 0.15);
             transform: translateY(-2px);
         }
 
         .promotion-type-card.selected {
-            border-color: #007bff;
+            border-color: #0d1b3e;
             background: #f0f8ff;
         }
 
         .criteria-rule-card {
-            border-left: 4px solid #007bff;
+            border-left: 4px solid #0d1b3e;
             margin-bottom: 15px;
         }
 
         .rule-priority-badge {
-            background: #007bff;
+            background: #0d1b3e;
             color: white;
             padding: 4px 12px;
             border-radius: 12px;
@@ -699,7 +699,7 @@
         }
 
         .class-checkbox-item:hover {
-            border-color: #007bff;
+            border-color: #0d1b3e;
             background: #f8f9fa;
         }
 
@@ -717,7 +717,7 @@
         .class-badge {
             display: inline-block;
             padding: 8px 15px;
-            background: #007bff;
+            background: #0d1b3e;
             color: white;
             border-radius: 20px;
             margin: 5px;
@@ -745,7 +745,7 @@
 
         .capacity-fill {
             height: 100%;
-            background: linear-gradient(90deg, #28a745, #20c997);
+            background: #198754;
             transition: width 0.3s;
             display: flex;
             align-items: center;
@@ -756,11 +756,11 @@
         }
 
         .capacity-fill.warning {
-            background: linear-gradient(90deg, #ffc107, #ff9800);
+            background: #f7c51e;
         }
 
         .capacity-fill.danger {
-            background: linear-gradient(90deg, #dc3545, #c82333);
+            background: #c82333;
         }
     </style>
 
@@ -1100,18 +1100,27 @@ $('#step2NextBtn').on('click', function() {
 
 // ── Direct (auto-mapped) promotion: class mapping helpers ─────────────────
 
-// Known cross-tier transitions that a same-prefix number+1 guess can't
-// find on its own (e.g. JSS3 doesn't become "JSS4" - it moves into SSS1).
+// Class names are compared without spaces, dashes or case, so "JSS 3", "JSS3" and "jss-3" are the same class.
+function normClassName(name) {
+    return String(name || '').toUpperCase().replace(/[\s\-_.]/g, '');
+}
+
+// Known cross-tier transitions that a same-prefix number+1 guess can't find on its own
+// (e.g. JSS3 doesn't become "JSS4" - it moves into SS1/SSS1; Primary 6 moves into JSS1).
+// Each entry lists the acceptable names for the next class, in order of preference.
 const CLASS_TIER_TRANSITIONS = {
-    'JSS3': 'SSS1',
+    'PRENURSERY': ['NURSERY1'],
+    'NURSERY2': ['PRIMARY1'],
+    'PRIMARY6': ['JSS1'],
+    'JSS3': ['SS1', 'SSS1'],
 };
 
 // Terminal classes: there is nowhere further to promote to - these
 // students graduate (leave the school) instead of moving class.
-const TERMINAL_CLASS_PREFIXES = ['SSS3'];
+const TERMINAL_CLASS_PREFIXES = ['SS3', 'SSS3'];
 
 function isTerminalClassName(name) {
-    const upper = String(name || '').toUpperCase();
+    const upper = normClassName(name);
     return TERMINAL_CLASS_PREFIXES.some(prefix => upper.startsWith(prefix));
 }
 
@@ -1130,28 +1139,27 @@ function directDestinationLabel(destId) {
     return '<span class="text-muted">No destination (repeats)</span>';
 }
 
-// Guess the "next" class name from a class name, e.g. "JSS1A" -> "JSS2A",
-// "JSS3A" -> "SSS1A" (see CLASS_TIER_TRANSITIONS), "Primary 2" -> "Primary 3".
-// Terminal classes (SSS3) return null - they're handled as graduating.
-function guessNextClassName(name) {
+// Guess the possible "next" class names from a class name, e.g. "JSS1A" -> ["JSS2A"],
+// "JSS 3" -> ["SS1", "SSS1"] (see CLASS_TIER_TRANSITIONS), "Primary 2" -> ["PRIMARY3"].
+// Terminal classes (SS3) return no guesses - they are handled as graduating.
+function guessNextClassNames(name) {
     if (isTerminalClassName(name)) {
-        return null;
+        return [];
     }
 
-    const match = String(name || '').match(/^(.*?)(\d+)(\D*)$/);
+    const norm = normClassName(name);
+    const match = norm.match(/^(.*?)(\d+)(\D*)$/);
+    const key = match ? `${match[1]}${match[2]}` : norm;
+    const suffix = match ? match[3] : '';
+
+    if (CLASS_TIER_TRANSITIONS[key]) {
+        return CLASS_TIER_TRANSITIONS[key].map(n => `${n}${suffix}`);
+    }
     if (!match) {
-        return null;
-    }
-    const prefix = match[1];
-    const number = match[2];
-    const suffix = match[3];
-
-    const tierMatch = CLASS_TIER_TRANSITIONS[`${prefix}${number}`];
-    if (tierMatch) {
-        return `${tierMatch}${suffix}`;
+        return [];
     }
 
-    return `${prefix}${parseInt(number, 10) + 1}${suffix}`;
+    return [`${match[1]}${parseInt(match[2], 10) + 1}${suffix}`];
 }
 
 // Fetch every class across every section (used to populate destination
@@ -1196,9 +1204,9 @@ function renderDirectMappingTable() {
 
     selectedCurrentClasses.forEach(cls => {
         const terminal = isTerminalClassName(cls.name);
-        const guessedName = guessNextClassName(cls.name);
-        const guessedMatch = guessedName
-            ? allClassesFull.find(c => c.name.trim().toLowerCase() === guessedName.trim().toLowerCase())
+        const guessedNames = guessNextClassNames(cls.name);
+        const guessedMatch = guessedNames.length
+            ? allClassesFull.find(c => guessedNames.includes(normClassName(c.name)))
             : null;
 
         // Terminal classes (e.g. SSS3) have nowhere to promote to by default -
@@ -1547,8 +1555,31 @@ $('#step3NextBtn').on('click', function() {
     }
 
     console.log('Promotion config:', promotionConfig);
-    generatePreview();
-    goToStep(4);
+
+    // A class can only receive promoted students once everyone already in it has been promoted for this session.
+    showLoading('Checking the destination classes...');
+    $.ajax({
+        url: '{{ route("students.promote.check") }}',
+        method: 'GET',
+        data: {
+            session_id: $('#session_id').val(),
+            source_ids: selectedCurrentClasses.map(c => c.id),
+            dest_ids: selectedDestinationClasses.map(c => c.id)
+        }
+    }).done(function(res) {
+        hideLoading();
+        if (res && res.ok === false) {
+            if (window.toastr) { toastr.options.timeOut = 15000; toastr.error(res.message, 'Promote those classes first'); } else { alert(res.message); }
+            return;
+        }
+        generatePreview();
+        goToStep(4);
+    }).fail(function() {
+        // the server checks again when the promotion is processed, so a failed early check must not block the screen
+        hideLoading();
+        generatePreview();
+        goToStep(4);
+    });
 });
 
 // Generate preview with capacity-aware distribution

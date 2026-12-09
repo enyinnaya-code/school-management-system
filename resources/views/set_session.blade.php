@@ -35,6 +35,14 @@
                                 @endif
 
                                 {{-- ── CURRENT SESSION STATUS ── --}}
+                                @if(!empty($pendingPromotion))
+                                    <div class="alert alert-warning">
+                                        <strong>A new session cannot be added yet.</strong>
+                                        Students in these classes have not been promoted for {{ $closingName }}: {{ $pendingText }}.
+                                        <a href="{{ route('students.promote') }}" class="alert-link">Promote Students</a> first, then come back.
+                                    </div>
+                                @endif
+
                                 @if($currentSession)
                                     <div class="alert alert-info">
                                         <i class="fas fa-info-circle mr-1"></i>

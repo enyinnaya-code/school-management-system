@@ -34,6 +34,25 @@
                                         </div>
                                     </div>
 
+                                    <div class="border rounded p-3 mb-4">
+                                        <strong>Also send it by email or SMS?</strong>
+                                        <div class="mt-2 d-flex flex-wrap align-items-center" style="gap:1rem">
+                                            <label class="mb-0"><input type="checkbox" name="also[]" value="email"> Email</label>
+                                            <label class="mb-0"><input type="checkbox" name="also[]" value="sms"> SMS</label>
+                                            <select name="also_audience" class="form-control form-control-sm" style="max-width:260px">
+                                                @foreach(\App\Models\Broadcast::AUDIENCES as $k => $l)
+                                                    @if($k !== 'class_parents')<option value="{{ $k }}">{{ $l }}</option>@endif
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                        <small class="text-muted">For one class only, or to see who received it, use <a href="{{ route('messages.compose') }}">Messages</a>.</small>
+                                    </div>
+
+                                    <div class="custom-control custom-checkbox mb-4">
+                                        <input type="checkbox" class="custom-control-input" id="is_public" name="is_public" value="1" >
+                                        <label class="custom-control-label" for="is_public">Also show this on the public school website (News)</label>
+                                    </div>
+
                                     <button type="submit" class="btn btn-primary">Send</button>
                                 </div>
                             </form>

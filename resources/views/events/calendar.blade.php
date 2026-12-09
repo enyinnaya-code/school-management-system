@@ -117,13 +117,22 @@
                             </div>
 
                             <div class="form-group">
+                                <div class="custom-control custom-checkbox custom-control-inline">
+                                    <input type="checkbox" class="custom-control-input" id="is_public">
+                                    <label class="custom-control-label" for="is_public">
+                                        <i data-feather="globe" class="feather-sm"></i> Show on public website
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
                                 <label for="color">Event Color</label>
                                 <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center">
-                                    <input type="color" class="form-control mb-2 mb-sm-0" id="color" value="#3788d8"
+                                    <input type="color" class="form-control mb-2 mb-sm-0" id="color" value="#0d1b3e"
                                         style="width: 80px; height: 40px;">
                                     <div class="ml-sm-3 d-flex flex-wrap">
                                         <button type="button" class="btn btn-sm btn-outline-primary color-preset"
-                                            data-color="#3788d8">Blue</button>
+                                            data-color="#0d1b3e">Blue</button>
                                         <button type="button" class="btn btn-sm btn-outline-success color-preset"
                                             data-color="#28a745">Green</button>
                                         <button type="button" class="btn btn-sm btn-outline-danger color-preset"
@@ -621,6 +630,7 @@
                     start_date: startDate,
                     end_date: endDate || null,
                     is_all_day: $('#is_all_day').is(':checked') ? 1 : 0,
+                    is_public: $('#is_public').is(':checked') ? 1 : 0,
                     color: $('#color').val()
                 },
                 success: () => {
@@ -754,6 +764,7 @@
                 if (info.event.end) $('#end_date').val(formatDateForInput(info.event.end, info.event.allDay));
                 $('#is_all_day').prop('checked', info.event.allDay);
                 $('#color').val(info.event.backgroundColor);
+                $('#is_public').prop('checked', !!info.event.extendedProps.is_public);
                 $('#deleteBtn').removeClass('d-none');
 
             } else if (mode === 'view') {
@@ -791,7 +802,7 @@
             $('#eventId, #eventCreatedBy').val('');
             $('#deleteBtn').addClass('d-none');
             $('#saveBtn').removeClass('d-none');
-            $('#color').val('#3788d8');
+            $('#color').val('#0d1b3e');
             $('#start_date, #end_date').attr('type', 'datetime-local');
             $('.color-preset').removeClass('active');
             $('#creatorInfo').addClass('d-none');
@@ -810,6 +821,7 @@
                     start_date: formatDateForServer(event.start),
                     end_date: event.end ? formatDateForServer(event.end) : null,
                     is_all_day: event.allDay ? 1 : 0,
+                    is_public: event.extendedProps.is_public ? 1 : 0,
                     color: event.backgroundColor
                 },
                 success: () => {

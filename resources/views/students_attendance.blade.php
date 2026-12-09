@@ -26,6 +26,7 @@
                             <!-- Attendance Form -->
                             <form method="POST" action="{{ route('attendance.students.store') }}" id="attendanceForm">
                                 @csrf
+                                <div class="px-3 pt-3">@include('attendance._geofence')</div>
 
                                 <!-- Filter Collapse Panel -->
                                 <div class="collapse show" id="filterCollapse">

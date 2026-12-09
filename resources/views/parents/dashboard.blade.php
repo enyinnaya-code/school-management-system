@@ -125,8 +125,7 @@
                                                     <th>Name</th>
                                                     <th>Admission No.</th>
                                                     <th>Class</th>
-                                                    <th>Hostel</th>
-                                                    <th>Actions</th>
+                                                                                                        <th>Actions</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -135,15 +134,6 @@
                                                     <td>{{ $ward->name }}</td>
                                                     <td>{{ $ward->admission_no ?? 'N/A' }}</td>
                                                     <td>{{ $ward->schoolClass?->name ?? 'Not Assigned' }}</td>
-                                                    <td>
-                                                        @if($ward->hostel)
-                                                            <span class="badge badge-primary">
-                                                                <i class="fas fa-bed"></i> {{ $ward->hostel->name }}
-                                                            </span>
-                                                        @else
-                                                            <span class="text-muted">-</span>
-                                                        @endif
-                                                    </td>
                                                     <td>
                                                         <a href="{{ route('students.profile', $ward->id) }}"
                                                            class="btn btn-sm btn-info">

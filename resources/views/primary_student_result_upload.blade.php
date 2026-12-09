@@ -438,7 +438,7 @@
         }
 
         .score-input:focus {
-            border-color: #667eea;
+            border-color: #0d1b3e;
             box-shadow: 0 0 0 0.15rem rgba(102, 126, 234, .25);
         }
 
@@ -498,7 +498,7 @@
     function gradeColor(grade) {
         var map = {
             'A': '#16a34a',
-            'B': '#2563eb',
+            'B': '#0d1b3e',
             'C': '#0891b2',
             'D': '#d97706',
             'E': '#6b7280',

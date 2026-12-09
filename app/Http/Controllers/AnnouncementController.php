@@ -54,7 +54,29 @@ class AnnouncementController extends Controller
         Announcement::create([
             'content' => $request->content,
             'user_id' => Auth::id(),
+            'is_public' => $request->boolean('is_public'),
         ]);
+
+        // optional: send the same text by email and/or SMS
+        $channels = array_values(array_intersect((array) $request->input('also', []), ['email', 'sms']));
+        if ($channels) {
+            $audience = in_array($request->input('also_audience'), ['all_parents', 'all_staff', 'everyone'], true) ? $request->input('also_audience') : 'all_parents';
+            $missing = array_filter([
+                in_array('email', $channels) && !\App\Services\Messaging\EmailGateway::configured() ? 'email' : null,
+                in_array('sms', $channels) && !\App\Services\Messaging\SmsGateway::configured() ? 'SMS' : null,
+            ]);
+            if ($missing) {
+                return redirect()->route('announcements.index')
+                    ->with('success', 'Announcement sent in the portal.')
+                    ->with('info', 'It was not sent by ' . implode(' and ', $missing) . ' because that is not set up yet (Messages > Settings).');
+            }
+            $text = trim(html_entity_decode(strip_tags(str_replace(['</p>', '<br>', '<br/>'], "\n", $request->content))));
+            $broadcast = app(\App\Services\Messaging\BroadcastService::class)->create(Auth::user(), [
+                'audience' => $audience, 'channels' => $channels, 'subject' => \Illuminate\Support\Str::limit(strtok($text, "\n") ?: 'Announcement', 70, ''), 'body' => $text,
+            ]);
+
+            return redirect()->route('messages.show', $broadcast)->with('success', 'Announcement posted. Now sending it by ' . implode(' and ', $channels) . '.');
+        }
 
 
         return redirect()->route('announcements.index')->with('success', 'Announcement sent successfully.');
@@ -72,7 +94,7 @@ class AnnouncementController extends Controller
             'content' => 'required|string|max:500',
         ]);
 
-        $announcement->update(['content' => $request->content]);
+        $announcement->update(['content' => $request->content, 'is_public' => $request->boolean('is_public')]);
 
         return redirect()->route('announcements.index')->with('success', 'Announcement updated successfully.');
     }

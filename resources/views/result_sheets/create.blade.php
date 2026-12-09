@@ -234,7 +234,7 @@
 #sortableSubjectList { display:flex; flex-direction:column; gap:6px; }
 .subject-row { display:flex; align-items:center; background:#fff; border:2px solid #dee2e6; border-radius:8px; padding:8px 12px; gap:10px; cursor:default; transition:border-color .15s,box-shadow .15s; user-select:none; }
 .subject-row:hover { border-color:#adb5bd; box-shadow:0 2px 6px rgba(0,0,0,.07); }
-.subject-row.active { border-color:#007bff; background:#e8f0fe; }
+.subject-row.active { border-color:#0d1b3e; background:#e8f0fe; }
 .subject-row.has-data { border-color:#28a745; }
 .subject-row.active.has-data { border-color:#1a7a35; background:#e6f4ea; }
 .subject-row.sortable-ghost { opacity:.4; background:#f0f4ff; }

@@ -284,7 +284,7 @@
                             .teaching-card strong { display: block; margin-bottom: 3px; }
                             .badge { display: inline-block; padding: 4px 8px; background: #17a2b8; color: white; border-radius: 4px; }
                             .card { margin-bottom: 15px; border: 1px solid #dee2e6; }
-                            .card-header { padding: 10px 15px; background: #007bff; color: white; font-weight: bold; }
+                            .card-header { padding: 10px 15px; background: #0d1b3e; color: white; font-weight: bold; }
                             .card-body { padding: 15px; }
                             .text-muted { color: #6c757d; }
                             h3, h5, h6 { margin-bottom: 15px; }
@@ -334,7 +334,7 @@
         }
         
         .print-header {
-            border-bottom: 2px solid #007bff;
+            border-bottom: 2px solid #0d1b3e;
             padding-bottom: 15px;
         }
     </style>

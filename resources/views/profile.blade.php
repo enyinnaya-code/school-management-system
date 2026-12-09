@@ -436,7 +436,7 @@
         }
 
         .border-left-primary {
-            border-left: 3px solid #6777ef !important;
+            border-left: 3px solid #0d1b3e !important;
         }
 
         .border-left-success {

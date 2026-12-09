@@ -20,6 +20,13 @@
                             <div class="card-body">
                                 <form action="{{ route('students.store') }}" method="POST">
                                     @csrf
+                                    @if($prefill)
+                                    <input type="hidden" name="application_id" value="{{ $prefill['application_id'] }}">
+                                    <div class="alert alert-info">
+                                        Details pre-filled from a website admission application. Check them, choose the section and class if they are empty, then save to create the student.
+                                        @if(empty($prefill['class_id']))<br><strong>Class applied for:</strong> {{ $prefill['class_applying'] }} (no matching class found - please select one).@endif
+                                    </div>
+                                    @endif
 
                                     <!-- STUDENT INFORMATION -->
                                     <p class="mb-0 font-weight-bold">Student Information</p>
@@ -176,8 +183,7 @@
             emailField.value = cleanName + '@sms.com';
         }
 
-       document.getElementById('section_id').addEventListener('change', function() {
-    let sectionId = this.value;
+       function loadClasses(sectionId, selectedId) {
     let classSelect = document.getElementById('class_id');
     classSelect.innerHTML = '<option value="">-- Select Class --</option>'; // Reset classes
 
@@ -191,6 +197,7 @@
                         let option = document.createElement('option');
                         option.value = cls.id;
                         option.textContent = cls.name;
+                        if (selectedId && String(cls.id) === String(selectedId)) option.selected = true;
                         classSelect.appendChild(option);
                     });
                 } else {
@@ -202,7 +209,28 @@
                 alert('Error loading classes. Please try again.');
             });
     }
-});
+}
+
+        document.getElementById('section_id').addEventListener('change', function() {
+            loadClasses(this.value);
+        });
+
+        @if($prefill)
+        (function () {
+            const p = @json($prefill);
+            const set = (name, value) => {
+                const el = document.querySelector(`[name="${name}"]`);
+                if (el && value) el.value = value;
+            };
+            ['student_name', 'dob', 'gender', 'address', 'guardian_name', 'guardian_phone', 'guardian_email', 'guardian_address']
+                .forEach(k => set(k, p[k]));
+            generateEmail();
+            if (p.section_id) {
+                document.getElementById('section_id').value = p.section_id;
+                loadClasses(p.section_id, p.class_id);
+            }
+        })();
+        @endif
 
         // Add this to prevent double form submission
         document.querySelector('form').addEventListener('submit', function(e) {

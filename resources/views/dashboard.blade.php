@@ -771,7 +771,7 @@
             datasets: [{
               label: 'Exam Score',
               data: scores,
-              borderColor: '#007bff',
+              borderColor: '#0d1b3e',
               backgroundColor: 'rgba(0, 123, 255, 0.1)',
               fill: true,
               tension: 0.4
@@ -864,7 +864,7 @@
             datasets: [{
               label: 'Students Tested',
               data: [320, 450, 510, 600, 750], // Hardcoded numbers
-              borderColor: '#007bff',
+              borderColor: '#0d1b3e',
               backgroundColor: 'rgba(0, 123, 255, 0.1)',
               fill: true,
               tension: 0.4

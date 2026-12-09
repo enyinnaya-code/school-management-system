@@ -371,9 +371,9 @@ class DashboardController extends Controller
             case 5: // Parent
                 return redirect()->route('parents.dashboard');
             case 6: // Accountant/Bursar
-                return redirect()->route('bursar.dashboard');
+                return redirect()->route('calendar');
             default:
-                return redirect()->route('dashboard');
+                return redirect()->route('calendar');
         }
     }
 }

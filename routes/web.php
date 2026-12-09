@@ -39,13 +39,39 @@ use App\Http\Controllers\ParentReportCardController;
 use App\Http\Controllers\CounsellorController;
 use App\Http\Controllers\ResultSheetController;
 use App\Http\Controllers\ResultSettingsController;
+use App\Http\Controllers\WebsiteController;
+use App\Http\Controllers\SiteAdminController;
 use App\Http\Controllers\ResultAccessController;
 
 
 
-Route::get('/', function () {
+// Paystack: the parent's browser comes back here after paying, and Paystack also tells us directly
+Route::get('/fees/paystack/callback', [\App\Http\Controllers\FeesController::class, 'callback'])->name('fees.paystack.callback');
+Route::post('/paystack/webhook', [\App\Http\Controllers\FeesController::class, 'webhook'])->name('paystack.webhook');
+
+// Public school website
+Route::get('/', [WebsiteController::class, 'home'])->name('site.home');
+Route::get('/about', [WebsiteController::class, 'about'])->name('site.about');
+Route::get('/academics', [WebsiteController::class, 'academics'])->name('site.academics');
+Route::get('/student-life', [WebsiteController::class, 'life'])->name('site.life');
+Route::get('/admissions', [WebsiteController::class, 'admissions'])->name('site.admissions');
+Route::post('/admissions/apply', [WebsiteController::class, 'apply'])->middleware('throttle:6,10')->name('site.apply');
+Route::get('/news', [WebsiteController::class, 'news'])->name('site.news');
+Route::get('/news/{announcement}', [WebsiteController::class, 'newsShow'])->name('site.news.show');
+Route::get('/events', [WebsiteController::class, 'events'])->name('site.events');
+Route::get('/gallery', [WebsiteController::class, 'gallery'])->name('site.gallery');
+Route::get('/contact', [WebsiteController::class, 'contact'])->name('site.contact');
+Route::post('/contact', [WebsiteController::class, 'sendMessage'])->middleware('throttle:6,10')->name('site.contact.send');
+
+// School portal login
+Route::get('/portal', function () {
+    // Already signed in: skip the login form.
+    if (auth()->check()) {
+        return redirect()->route('dynamic.dashboard');
+    }
+
     return view('index');
-})->name('login'); // Consider renaming to 'home' for clarity
+})->name('login');
 
 // Login routes
 Route::post('/login', [LoginController::class, 'login'])->name('login.submit');
@@ -54,6 +80,24 @@ Route::post('/login', [LoginController::class, 'login'])->name('login.submit');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
 Route::middleware(['auth'])->group(function () {
+
+    // Website content management (portal side)
+    Route::prefix('portal/website')->name('admin.site.')->middleware(\App\Http\Middleware\SiteAdmin::class)->group(function () {
+        Route::post('/settings', [SiteAdminController::class, 'saveSettings'])->name('settings.save');
+
+
+        Route::get('/gallery', [SiteAdminController::class, 'gallery'])->name('gallery');
+        Route::post('/gallery', [SiteAdminController::class, 'uploadGallery'])->name('gallery.upload');
+        Route::delete('/gallery/{photo}', [SiteAdminController::class, 'deleteGallery'])->name('gallery.delete');
+
+        Route::get('/messages', [SiteAdminController::class, 'messages'])->name('messages');
+        Route::post('/messages/{message}/read', [SiteAdminController::class, 'readMessage'])->name('messages.read');
+        Route::delete('/messages/{message}', [SiteAdminController::class, 'deleteMessage'])->name('messages.delete');
+
+        Route::get('/applications', [SiteAdminController::class, 'applications'])->name('applications');
+        Route::post('/applications/{application}/status', [SiteAdminController::class, 'applicationStatus'])->name('applications.status');
+        Route::delete('/applications/{application}', [SiteAdminController::class, 'deleteApplication'])->name('applications.delete');
+    });
 
     Route::get('/amic-dashboard', [DashboardController::class, 'redirectToDashboard'])->name('dynamic.dashboard');
 
@@ -66,7 +110,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/students/dashboard', [StudentController::class, 'dashboard'])->name('students.dashboard');
     Route::get('/teachers/dashboard', [UserController::class, 'teacherDashboard'])->name('teachers.dashboard');
     Route::get('/admin/dashboard', [DashboardController::class, 'adminDashboard'])->name('admins.dashboard');
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', fn () => redirect()->route('dynamic.dashboard'))->name('dashboard');
+    Route::get('/cbt/dashboard', [DashboardController::class, 'index'])->name('cbt.dashboard');
 
     // Route::get('/get-classes/{section_id}', [StudentController::class, 'getClasses']);
     //passwordchange
@@ -195,6 +240,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/attendance/students/get', [StudentAttendanceController::class, 'getStudents'])->name('attendance.students.get');
 
     // Teacher Attendance routes
+    Route::get('/attendance/location', [\App\Http\Controllers\GeofenceController::class, 'index'])->name('attendance.geofence');
+    Route::post('/attendance/location', [\App\Http\Controllers\GeofenceController::class, 'save'])->name('attendance.geofence.save');
     Route::get('/attendance/teachers/mark', [TeacherAttendanceController::class, 'create'])->name('attendance.teachers.mark');
     Route::post('/attendance/teachers', [TeacherAttendanceController::class, 'store'])->name('attendance.teachers.store');
     Route::get('/attendance/teachers', [TeacherAttendanceController::class, 'index'])->name('attendance.teachers.index');
@@ -443,6 +490,7 @@ Route::middleware(['auth'])->group(function () {
 
     // Class Promotion Routes
     Route::get('/students/promote', [StudentController::class, 'promoteForm'])->name('students.promote');
+    Route::get('/students/promote/check-destinations', [StudentController::class, 'checkPromotionDestinations'])->name('students.promote.check');
     Route::get('/students/promote/preview', [StudentController::class, 'getPromotionPreview'])->name('students.promote.preview');
     Route::post('/students/promote/process', [StudentController::class, 'processPromotion'])->name('students.promote.process');
 
@@ -713,8 +761,7 @@ Route::middleware(['auth'])->group(function () {
 
     // Admin only: View all exams in the school
     Route::get('/admin/all-exams', [ExamQuestionController::class, 'allExams'])
-        ->name('exam_questions.all_exams')
-        ->middleware('admin'); // Create this middleware or use role check
+        ->name('exam_questions.all_exams'); // admin-only: the controller checks the role
 
     // AJAX Routes — CORRECT PATHS
     Route::get('/ajax/sessions/{sectionId}', [ExamQuestionController::class, 'getSessions'])
@@ -737,10 +784,54 @@ Route::middleware(['auth'])->group(function () {
         ->name('settings.school.update');
 
 
+    // School fees
+    Route::prefix('fees')->name('fees.')->group(function () {
+        $F = \App\Http\Controllers\FeesController::class;
+        $A = \App\Http\Controllers\FeesAdminController::class;
+
+        Route::get('/', [$F, 'pay'])->name('pay');
+        Route::get('/history', [$F, 'history'])->name('history');
+        Route::get('/invoice/{invoice}', [$F, 'invoice'])->whereNumber('invoice')->name('invoice');
+        Route::post('/invoice/{invoice}/paystack', [$F, 'paystack'])->whereNumber('invoice')->name('paystack');
+        Route::post('/invoice/{invoice}/transfer', [$F, 'transfer'])->whereNumber('invoice')->name('transfer');
+        Route::get('/payments/{payment}/proof', [$F, 'proof'])->whereNumber('payment')->name('proof');
+        Route::get('/receipt/{payment}', [$F, 'receipt'])->whereNumber('payment')->name('receipt');
+
+        Route::prefix('admin')->name('admin.')->group(function () use ($A) {
+            Route::get('/', [$A, 'overview'])->name('overview');
+            Route::get('/structure', [$A, 'structure'])->name('structure');
+            Route::post('/structure', [$A, 'storeStructure'])->name('structure.store');
+            Route::delete('/structure/{item}', [$A, 'destroyStructure'])->whereNumber('item')->name('structure.destroy');
+            Route::get('/invoices', [$A, 'invoices'])->name('invoices');
+            Route::post('/invoices/generate', [$A, 'generate'])->name('invoices.generate');
+            Route::post('/invoices/{invoice}/record', [$A, 'record'])->whereNumber('invoice')->name('invoices.record');
+            Route::get('/payments', [$A, 'payments'])->name('payments');
+            Route::post('/payments/{payment}/review', [$A, 'review'])->whereNumber('payment')->name('payments.review');
+            Route::get('/settings', [$A, 'settings'])->name('settings');
+            Route::post('/settings', [$A, 'saveSettings'])->name('settings.save');
+        });
+    });
+
+    // Messages: email / SMS / portal announcements to parents and staff
+    Route::prefix('messages')->name('messages.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\MessagesController::class, 'index'])->name('index');
+        Route::get('/new', [\App\Http\Controllers\MessagesController::class, 'compose'])->name('compose');
+        Route::get('/preview', [\App\Http\Controllers\MessagesController::class, 'preview'])->name('preview');
+        Route::post('/', [\App\Http\Controllers\MessagesController::class, 'store'])->name('store');
+        Route::get('/settings', [\App\Http\Controllers\MessagesController::class, 'settings'])->name('settings');
+        Route::post('/settings', [\App\Http\Controllers\MessagesController::class, 'saveSettings'])->name('settings.save');
+        Route::get('/{broadcast}', [\App\Http\Controllers\MessagesController::class, 'show'])->whereNumber('broadcast')->name('show');
+        Route::post('/{broadcast}/process', [\App\Http\Controllers\MessagesController::class, 'process'])->whereNumber('broadcast')->name('process');
+        Route::post('/{broadcast}/retry', [\App\Http\Controllers\MessagesController::class, 'retry'])->whereNumber('broadcast')->name('retry');
+    });
+
     Route::get('/eclass', [EClassController::class, 'index'])->name('eclass.index');
     Route::get('/eclass/create', [EClassController::class, 'create'])->name('eclass.create');
     Route::post('/eclass', [EClassController::class, 'store'])->name('eclass.store');
-    Route::get('/eclass/{id}/join', [EClassController::class, 'join'])->name('eclass.join');
+    Route::get('/eclass/{id}/join', [EClassController::class, 'join'])->whereNumber('id')->name('eclass.join');
+    Route::get('/eclass/{id}/enter', [EClassController::class, 'enter'])->whereNumber('id')->name('eclass.enter');
+    Route::get('/eclass/settings', [\App\Http\Controllers\EClassSettingsController::class, 'index'])->name('eclass.settings');
+    Route::post('/eclass/settings', [\App\Http\Controllers\EClassSettingsController::class, 'save'])->name('eclass.settings.save');
     Route::post('/eclass/{id}/end', [EClassController::class, 'end'])->name('eclass.end');
 
 

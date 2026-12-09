@@ -118,7 +118,7 @@
 
                                 @if($prospectus->notes)
                                 <div class="alert border-left-primary shadow-sm mt-4"
-                                    style="border-left: 4px solid #4e73df; background-color: #f8f9fc;">
+                                    style="border-left: 4px solid #0d1b3e; background-color: #f8f9fc;">
                                     <div class="d-flex align-items-start">
                                         <i class="fas fa-info-circle text-primary mr-3 mt-1"></i>
                                         <div>
@@ -194,7 +194,7 @@
         }
 
         /* .border-left-primary {
-            border-left: 4px solid #4e73df !important;
+            border-left: 4px solid #0d1b3e !important;
         } */
 
         /* .border-left-warning {
@@ -243,7 +243,7 @@
 
             tfoot {
                 background-color: #f8f9fc !important;
-                /* border-top: 2px solid #4e73df !important; */
+                /* border-top: 2px solid #0d1b3e !important; */
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
             }

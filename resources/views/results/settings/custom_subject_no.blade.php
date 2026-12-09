@@ -5,7 +5,7 @@
     .class-row.enabled { background-color: #f0fff4; }
     .class-row.disabled-row { opacity: 0.5; }
     /* .section-header {
-        background: linear-gradient(135deg, #007bff, #0056b3);
+        background: #0d1b3e;
         color: white; padding: 10px 15px; border-radius: 5px;
         margin-bottom: 0; font-weight: 600; cursor: pointer;
         display: flex; justify-content: space-between; align-items: center;

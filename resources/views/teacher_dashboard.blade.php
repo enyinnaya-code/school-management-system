@@ -215,7 +215,7 @@
                             label: 'Average Score (%)',
                             data: [82, 78, 85, 90, 76], // Replace with real data
                             backgroundColor: 'rgba(0, 123, 255, 0.6)',
-                            borderColor: '#007bff',
+                            borderColor: '#0d1b3e',
                             borderWidth: 1
                         }]
                     },

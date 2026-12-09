@@ -285,7 +285,7 @@
         .teaching-card {
             padding: 10px;
             background: #f8f9fa;
-            border-left: 3px solid #007bff;
+            border-left: 3px solid #0d1b3e;
             border-radius: 4px;
             min-height: 60px;
         }
@@ -468,7 +468,7 @@
             .teaching-card {
                 padding: 4px 5px !important;
                 border: 1px solid #dee2e6 !important;
-                border-left: 2px solid #007bff !important;
+                border-left: 2px solid #0d1b3e !important;
                 page-break-inside: avoid;
                 min-height: 35px !important;
                 background-color: #f8f9fa !important;
@@ -481,7 +481,7 @@
                 font-size: 9px !important;
                 margin-bottom: 2px !important;
                 line-height: 1.2 !important;
-                color: #007bff !important;
+                color: #0d1b3e !important;
             }
 
             .teaching-card small {
@@ -523,7 +523,7 @@
 
             #listView .card-header {
                 padding: 6px 10px !important;
-                background-color: #007bff !important;
+                background-color: #0d1b3e !important;
                 color: white !important;
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;

@@ -2,7 +2,7 @@
     /* Unread notification styling */
     .unread-notification {
         background-color: rgba(13, 110, 253, 0.05);
-        border-left: 4px solid #0d6efd;
+        border-left: 4px solid #0d1b3e;
     }
 
     /* New indicator dot */
@@ -44,17 +44,22 @@
         <ul class="navbar-nav mr-3">
             <li>
                 <a href="#" data-toggle="sidebar" class="nav-link nav-link-lg collapse-btn">
-                    <i data-feather="align-justify"></i>
+                    {!! \App\Support\Icons::svg('align-justify') !!}
                 </a>
             </li>
         </ul>
     </div>
 
     <ul class="navbar-nav navbar-right">
+        <li>
+            <a href="{{ route('site.home') }}" target="_blank" rel="noopener" class="nav-link nav-link-lg" title="Open the public school website">
+                <i class="fas fa-globe"></i> <span class="d-none d-md-inline">School Website</span>
+            </a>
+        </li>
         <!-- Announcements / Notifications Dropdown -->
         <li class="dropdown dropdown-list-toggle">
             <a href="#" data-toggle="dropdown" class="nav-link notification-toggle nav-link-lg position-relative">
-                <i data-feather="bell" class="bell"></i>
+                {!! \App\Support\Icons::svg('bell', 'bell') !!}
                 @if(Auth::check())
                 @php $unreadCount = Auth::user()->unreadAnnouncementsCount(); @endphp
                 @if($unreadCount > 0)

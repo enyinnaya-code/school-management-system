@@ -121,7 +121,10 @@
                                                     <form action="{{ route('parent.destroy', $parent->id) }}" method="POST" style="display:inline;">
                                                         @csrf
                                                         @method('DELETE')
-                                                        <button type="button" onclick="confirmDelete({{ $parent->id }})" class="btn btn-sm m-1 btn-danger" title="Delete">
+                                                        <button type="submit" class="btn btn-sm m-1 btn-danger" title="Delete"
+                                                            data-confirm-title="Delete parent"
+                                                            data-confirm="Delete {{ $parent->name }}? This cannot be undone."
+                                                            data-confirm-yes="Yes, delete" data-confirm-type="danger">
                                                             <i class="fas fa-trash"></i>
                                                         </button>
                                                     </form>

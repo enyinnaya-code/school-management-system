@@ -220,11 +220,11 @@
     <!-- Add this CSS for better styling -->
     <style>
         .border-left-primary {
-            border-left: 0.25rem solid #4e73df !important;
+            border-left: 0.25rem solid #0d1b3e !important;
         }
 
         .modal-header.bg-primary {
-            background-color: #4e73df !important;
+            background-color: #0d1b3e !important;
         }
 
         .shadow {

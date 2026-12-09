@@ -253,23 +253,32 @@
                                                         @csrf @method('PATCH')
                                                         <button type="submit"
                                                             class="btn btn-sm m-1 {{ $teacher->is_active ? 'btn-secondary' : 'btn-success' }}"
-                                                            title="{{ $teacher->is_active ? 'Deactivate' : 'Activate' }}">
+                                                            title="{{ $teacher->is_active ? 'Deactivate' : 'Activate' }}"
+                                                            data-confirm-title="{{ $teacher->is_active ? 'Deactivate staff account' : 'Activate staff account' }}"
+                                                            data-confirm="{{ $teacher->is_active ? 'Deactivate ' . $teacher->name . '? They will not be able to sign in until the account is activated again.' : 'Activate ' . $teacher->name . '? They will be able to sign in again.' }}"
+                                                            data-confirm-yes="{{ $teacher->is_active ? 'Yes, deactivate' : 'Yes, activate' }}"
+                                                            data-confirm-type="{{ $teacher->is_active ? 'warning' : 'success' }}">
                                                             <i class="fas {{ $teacher->is_active ? 'fa-ban' : 'fa-check' }}"></i>
                                                         </button>
                                                     </form>
 
                                                     <a href="{{ route('teachers.reset', Crypt::encrypt($teacher->id)) }}"
-                                                        class="btn btn-sm m-1 btn-primary" title="Reset Password">
+                                                        class="btn btn-sm m-1 btn-primary" title="Reset Password"
+                                                        data-confirm-title="Reset password"
+                                                        data-confirm="Reset the password for {{ $teacher->name }}? Their current password will stop working and be replaced by the default password."
+                                                        data-confirm-yes="Yes, reset password" data-confirm-type="info">
                                                         <i class="fas fa-key"></i>
                                                     </a>
 
                                                     <form
                                                         action="{{ route('teachers.destroy', ['id' => Crypt::encrypt($teacher->id)]) }}"
-                                                        method="POST" style="display:inline;"
-                                                        onsubmit="return confirm('Are you sure you want to delete this staff?');">
+                                                        method="POST" style="display:inline;">
                                                         @csrf @method('DELETE')
                                                         <button type="submit" class="btn btn-sm m-1 btn-danger"
-                                                            title="Delete">
+                                                            title="Delete"
+                                                            data-confirm-title="Delete staff account"
+                                                            data-confirm="Delete {{ $teacher->name }}? This cannot be undone."
+                                                            data-confirm-yes="Yes, delete" data-confirm-type="danger">
                                                             <i class="fas fa-trash"></i>
                                                         </button>
                                                     </form>

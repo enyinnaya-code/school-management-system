@@ -20,6 +20,11 @@
                                 </div>
 
                                 <div class="card-body">
+                                    @if($errors->any())
+                                        <div class="alert alert-danger">@foreach($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>
+                                    @endif
+                                    <p class="text-muted">This class will run on: <strong>{{ \App\Services\MeetingService::label($provider) }}</strong>.</p>
+
                                     <div class="row">
                                         <div class="form-group col-md-8">
                                             <label>Title <span class="text-danger">*</span></label>
@@ -58,6 +63,14 @@
                                             </select>
                                         </div>
                                     </div>
+
+                                    @if($provider === 'link')
+                                    <div class="form-group">
+                                        <label>Meeting link <span class="text-danger">*</span></label>
+                                        <input type="url" name="meeting_url" value="{{ old('meeting_url') }}" class="form-control" required placeholder="https://meet.google.com/abc-defg-hij">
+                                        <small class="text-muted">Paste the Google Meet, Teams or Zoom link for this class.</small>
+                                    </div>
+                                    @endif
 
                                     <div class="row">
                                         <div class="form-group col-md-6">

@@ -68,6 +68,48 @@
                                 </div>
                             </form>
                         </div>
+
+                        @if(in_array(auth()->user()->user_type, [1, 2, 7, 8, 11]))
+                        @php $raw = \App\Models\SiteSetting::pluck('value', 'key'); @endphp
+                        <div class="card">
+                            <form action="{{ route('admin.site.settings.save') }}" method="POST" enctype="multipart/form-data">
+                                @csrf
+                                <div class="card-header">
+                                    <h4>Public Website Details</h4>
+                                    <div class="card-header-action">
+                                        <a href="{{ route('site.home') }}" target="_blank" class="btn btn-sm btn-outline-primary">View website</a>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <p class="text-muted">The school name, address and logo above are used on the website too. News comes from <strong>Announcements</strong> and events from the <strong>School Calendar</strong> (tick "show on public website"). Student, staff and class numbers on the home page are counted automatically. Leave a field empty to hide it or use the default.</p>
+                                    <div class="row">
+                                        @foreach(\App\Models\SiteSetting::FIELDS as $key => [$label, $default, $textarea])
+                                            <div class="form-group {{ $textarea ? 'col-md-12' : 'col-md-6' }}">
+                                                <label>{{ $label }}</label>
+                                                @if($textarea)
+                                                    <textarea name="{{ $key }}" rows="{{ in_array($key, ['principal_message', 'history']) ? 6 : 3 }}" class="form-control">{{ old($key, $raw[$key] ?? '') }}</textarea>
+                                                @else
+                                                    <input name="{{ $key }}" class="form-control" value="{{ old($key, $raw[$key] ?? '') }}">
+                                                @endif
+                                                @if($default)<small class="text-muted">Default: {{ \Illuminate\Support\Str::limit($default, 90) }}</small>@endif
+                                            </div>
+                                        @endforeach
+                                        <div class="form-group col-md-6">
+                                            <label>Home banner photo (landscape, max 4 MB)</label>
+                                            <input type="file" name="hero_image" accept="image/*" class="form-control-file">
+                                            @if(!empty($raw['hero_image']))<img src="{{ asset($raw['hero_image']) }}" class="mt-2" style="max-height:90px">@endif
+                                        </div>
+                                        <div class="form-group col-md-6">
+                                            <label>Principal's photo (max 2 MB)</label>
+                                            <input type="file" name="principal_photo" accept="image/*" class="form-control-file">
+                                            @if(!empty($raw['principal_photo']))<img src="{{ asset($raw['principal_photo']) }}" class="mt-2" style="max-height:90px">@endif
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-footer"><button class="btn btn-primary" type="submit">Save Website Details</button></div>
+                            </form>
+                        </div>
+                        @endif
                     </div>
                 </section>
             </div>

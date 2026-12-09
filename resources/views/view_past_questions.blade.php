@@ -4,7 +4,7 @@
     .instruction {
         background-color: #f4f6f8;
         padding: 15px;
-        border-left: 4px solid #007bff;
+        border-left: 4px solid #0d1b3e;
         border-radius: 5px;
         font-style: italic;
         margin-bottom: 20px;

@@ -94,6 +94,10 @@ class StudentAttendanceController extends Controller
 
     public function store(Request $request)
     {
+        if ($blocked = \App\Services\Geofence::guard($request)) {
+            return $blocked;
+        }
+
         $request->validate([
             'session_id'                   => 'required|exists:school_sessions,id',
             'term_id'                      => 'required|exists:terms,id',

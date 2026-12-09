@@ -19,7 +19,7 @@
         }
         .editable-input {
             width: 100%;
-            border: 1px solid #6777ef;
+            border: 1px solid #0d1b3e;
             padding: 5px;
             border-radius: 3px;
         }

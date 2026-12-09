@@ -55,11 +55,11 @@
 
     .sections-nav a:hover {
         background: #f8f9fc;
-        color: #4e73df;
+        color: #0d1b3e;
     }
 
     .sections-nav a.active {
-        background: #4e73df;
+        background: #0d1b3e;
         color: #fff;
     }
 
@@ -152,7 +152,7 @@
     /* Question numbering badge */
     .question-number-badge {
         display: inline-block;
-        background: #4e73df;
+        background: #0d1b3e;
         color: #fff;
         padding: 4px 10px;
         border-radius: 12px;

@@ -1,0 +1,376 @@
+/* Portal theme - matches the public website (St. Mark's Anglican Academy colours). Loaded after the template CSS. */
+:root{
+  --navy:#0d1b3e;--navy-d:#08122b;--gold:#f7c51e;--gold-l:#fff6d3;
+  --purple:#6b2fa0;--blue:#1f4e9c;--ink:#1b2233;
+}
+body{color:var(--ink)}
+h1,h2,h3,h4,.section-title,.card .card-header h4{font-family:'Merriweather',Georgia,serif;color:var(--navy)}
+
+/* top bar and sidebar */
+.navbar-bg{background:var(--navy) !important}
+.main-sidebar{border-right:1px solid #dde1ea}
+.main-sidebar .sidebar-brand{border-bottom:4px solid var(--gold)}
+.main-sidebar .sidebar-menu li.menu-header{color:var(--purple);font-weight:700}
+.main-sidebar .sidebar-menu li a{color:#2b3550}
+.main-sidebar .sidebar-menu li a:hover{color:var(--navy);background:var(--gold-l)}
+.main-sidebar .sidebar-menu li.active>a{color:var(--navy) !important;background:var(--gold-l);border-left:4px solid var(--gold);font-weight:700}
+.main-sidebar .sidebar-menu li.active>a i,.main-sidebar .sidebar-menu li.active>a svg{color:var(--navy)}
+.main-sidebar .sidebar-menu li ul.dropdown-menu li a:hover,
+.main-sidebar .sidebar-menu li ul.dropdown-menu li.active>a{color:var(--purple) !important;background:transparent}
+.main-sidebar .sidebar-menu li.dropdown.active>a:before{background:var(--gold) !important}
+
+/* buttons, links, badges */
+.btn-primary,.btn-primary:not(:disabled):not(.disabled):active,.btn-primary:focus{background:var(--navy) !important;border-color:var(--navy) !important;color:#fff !important;box-shadow:none !important}
+.btn-primary:hover{background:var(--navy-d) !important;border-color:var(--navy-d) !important;color:var(--gold) !important}
+.btn-outline-primary{color:var(--navy);border-color:var(--navy)}
+.btn-outline-primary:hover{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn-warning{background:var(--gold);border-color:var(--gold);color:var(--navy-d)}
+.badge-primary,.bg-primary{background:var(--navy) !important}
+.text-primary{color:var(--navy) !important}
+.card.card-primary{border-top:3px solid var(--gold)}
+a{color:var(--blue)}
+a:hover{color:var(--purple)}
+.page-item.active .page-link{background:var(--navy);border-color:var(--navy);color:#fff}
+.page-link{color:var(--navy)}
+.nav-pills .nav-link.active,.dropdown-item.active{background:var(--navy);color:#fff}
+.custom-control-input:checked~.custom-control-label::before{background:var(--navy);border-color:var(--navy)}
+.form-control:focus,.custom-select:focus{border-color:var(--gold);box-shadow:0 0 0 .15rem rgba(247,197,30,.25)}
+.table thead th{background:var(--navy);color:#fff;border-color:var(--navy)}
+.card{border-top:0}
+.card .card-header{border-bottom:2px solid var(--gold-l)}
+.fc-event{border-radius:3px}
+
+/* login page: school photo beside the form */
+body.login-body{background:var(--navy)}
+body.login-body .card{border-top:5px solid var(--gold);border-radius:4px}
+body.login-body .crest-sm{width:80px;height:80px;margin:0 auto;display:flex;align-items:center;justify-content:center;background:var(--navy);color:var(--gold);font-family:'Merriweather',serif;font-weight:700;font-size:1.7rem;}
+body.login-body .back-link{display:block;text-align:center;margin-top:1rem;color:#cfd8ea}
+body.login-body .back-link:hover{color:var(--gold)}
+/* login: illustration panel (left) and a compact form that fits without scrolling */
+/* login: the compact form, centred */
+body.login-body #app .row>div{flex:0 0 100%;max-width:420px;margin-left:auto;margin-right:auto;padding:0 15px}
+body.login-body #app section.section{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:0}
+body.login-body #app .container{width:100%}
+body.login-body #app .row>div.mt-5{margin-top:0 !important}
+body.login-body .card{margin-bottom:0}
+body.login-body .card-body{padding:18px 24px}
+body.login-body .text-center.mb-4{margin-bottom:.6rem !important}
+body.login-body .text-center h6{font-size:.85rem;margin:.35rem 0 0}
+body.login-body .card img{width:56px !important;height:56px !important}
+body.login-body .crest-sm{width:56px;height:56px;font-size:1.2rem}
+body.login-body .form-group{margin-bottom:.55rem !important}
+body.login-body label{font-size:.8rem;margin-bottom:.15rem}
+body.login-body .form-control{height:34px !important;min-height:0;padding:.2rem .7rem;font-size:.85rem}
+body.login-body select.form-control{height:38px !important;line-height:1.2 !important;padding:0 .7rem !important}
+body.login-body .custom-control-label{font-size:.8rem}
+body.login-body .btn-lg{padding:.4rem 1rem;font-size:.9rem;line-height:1.5}
+body.login-body a.back-link{margin-top:.6rem;font-size:.85rem;color:#cfd8ea !important}
+body.login-body a.back-link:hover{color:#f7c51e !important}
+
+/* sidebar brand when no logo is uploaded */
+.sidebar-brand a{display:flex !important;align-items:center;gap:.6rem;padding:0 .8rem;text-transform:none;letter-spacing:0}
+.sidebar-brand .brand-mono{flex:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:var(--navy);color:var(--gold);font-family:'Merriweather',serif;font-weight:700;}
+.sidebar-brand .brand-name{font-family:'Merriweather',serif;font-size:.78rem;line-height:1.25;color:var(--navy);font-weight:700;white-space:normal;text-align:left}
+.main-navbar{border-bottom:3px solid var(--gold)}
+
+/* readability: grey text becomes pure black. Only text containers are targeted (never span/b/i/a in general),
+   so white text on dark or coloured backgrounds is left alone, and is restored explicitly below. */
+body{color:#000}
+h1,h2,h3,h4,h5,h6,.section-title,.card .card-header h4{color:#000}
+p,li,td,th,label,legend,small,.card-body,.modal-body,.modal-title,.form-control,.custom-select,.input-group-text,
+.list-group-item,.breadcrumb-item,.form-text,.help-block,.invalid-feedback,.table,.table td{color:#000 !important}
+.text-muted,.text-secondary,.text-black-50,.text-body,small.text-muted{color:#000 !important}
+.form-control::placeholder,.custom-select::placeholder,input::placeholder,textarea::placeholder{color:#000 !important;opacity:.55}
+
+/* sidebar */
+.main-sidebar .sidebar-menu li a,.main-sidebar .sidebar-menu li ul.dropdown-menu li a{color:#000 !important}
+.main-sidebar .sidebar-menu li.menu-header{color:var(--purple) !important}
+.main-sidebar .sidebar-menu li.active>a{color:var(--navy) !important}
+
+/* top bar is white: icons and links are black */
+.main-navbar .nav-link,.main-navbar .nav-link svg,.main-navbar .nav-link i,.main-navbar .collapse-btn{color:#000 !important}
+.main-navbar .nav-link svg{stroke:#000}
+.dropdown-menu .dropdown-item,.dropdown-menu .dropdown-item *{color:#000}
+.dropdown-menu .dropdown-item.text-danger,.dropdown-menu .dropdown-item.text-danger *{color:#dc3545 !important}
+.dropdown-menu .dropdown-item:hover{background:var(--gold-l)}
+.dropdown-list .dropdown-item-icon,.dropdown-list .dropdown-item-icon *{color:#fff !important}
+.dropdown-list .dropdown-item-icon svg{stroke:#fff}
+.dropdown-list .dropdown-header,.dropdown-list .dropdown-title{color:#000 !important}
+
+/* light text on dark / coloured backgrounds */
+.badge-primary,.badge-secondary,.badge-success,.badge-danger,.badge-info,.badge-dark{color:#fff !important}
+.badge-warning,.badge-light{color:#000 !important}
+.bg-primary,.bg-secondary,.bg-success,.bg-danger,.bg-info,.bg-dark{color:#fff !important}
+.bg-success{background:#198754 !important}.bg-info{background:#0a6a82 !important}.bg-danger{background:#c82333 !important}.bg-secondary{background:#495057 !important}
+.bg-warning{background:var(--gold) !important;color:#000 !important}
+.btn-primary,.btn-primary:hover,.btn-success,.btn-danger,.btn-info,.btn-dark,
+.btn-primary *,.btn-success *,.btn-danger *,.btn-info *,.btn-dark *{color:#fff !important}
+.btn-primary:hover,.btn-primary:hover *{color:var(--gold) !important}
+.btn-warning,.btn-warning *,.btn-light,.btn-light *{color:#000 !important}
+.btn-outline-primary{color:var(--navy) !important}
+.btn-outline-primary:hover{color:#fff !important}
+.page-item.active .page-link,.nav-pills .nav-link.active,.dropdown-item.active,.table thead th,.table thead td{color:#fff !important}
+.text-white,.text-white *{color:#fff !important}
+.text-danger{color:#dc3545 !important}.text-success{color:#198754 !important}.text-warning{color:#8a6d00 !important}.text-info{color:#0a6a82 !important}
+.btn-primary{background:var(--navy) !important;border-color:var(--navy) !important;box-shadow:none !important}
+.btn-primary:hover{background:var(--navy-d) !important;border-color:var(--navy-d) !important}
+a:not(.btn):not(.nav-link):not(.page-link):not(.dropdown-item):not(.badge){color:var(--blue)}
+a:not(.btn):not(.nav-link):not(.page-link):not(.dropdown-item):not(.badge):hover{color:var(--purple)}
+
+/* logo centred in the sidebar header */
+.sidebar-brand{display:flex !important;align-items:center;justify-content:center;height:auto !important;min-height:78px;padding:10px 0}
+.sidebar-brand a{display:flex !important;align-items:center;justify-content:center;width:100%}
+.sidebar-brand img.header-logo{max-height:64px !important;max-width:210px;width:auto;margin:0 auto}
+
+/* sidebar search + hub tab bar */
+.sidebar-search{padding:.7rem 1rem .2rem;position:relative}
+.sidebar-search input{border:1px solid #cfd5e2;border-radius:3px}
+.jump-results{position:absolute;left:1rem;right:1rem;top:100%;background:#fff;border:1px solid #cfd5e2;border-top:3px solid var(--gold);z-index:50;max-height:300px;overflow:auto;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.jump-results a,.jump-results .none{display:block;padding:.5rem .8rem;border-bottom:1px solid #eef0f5;font-size:.9rem;color:#000 !important}
+.jump-results a:hover{background:var(--gold-l)}
+.main-sidebar .sidebar-menu li.menu-header{padding-top:14px;padding-bottom:6px}
+.hub-tabs{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:0 15px 18px;padding:0;background:#fff;border-bottom:3px solid var(--gold-l);box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.hub-tabs-list{display:flex;flex-wrap:wrap}
+.hub-tabs-list a{padding:.85rem 1.15rem;font-weight:700;color:#000 !important;border-bottom:3px solid transparent;margin-bottom:-3px}
+.hub-tabs-list a:hover{background:var(--gold-l)}
+.hub-tabs-list a.on{border-bottom-color:var(--navy);color:var(--navy) !important}
+.hub-tabs .hub-action{margin:.4rem .8rem;white-space:nowrap}
+
+/* table headers: always navy with white text (some pages set their own light header) */
+.table thead th,.table thead td,table.dataTable thead th,.table-striped thead th{background:var(--navy) !important;color:#fff !important;border-color:var(--navy) !important}
+
+/* darker status colours so white text on them is readable */
+.badge-success,.btn-success{background:#198754 !important;border-color:#198754 !important}
+.badge-info,.btn-info{background:#0a6a82 !important;border-color:#0a6a82 !important}
+.badge-danger,.btn-danger{background:#c82333 !important;border-color:#c82333 !important}
+.btn-success:hover{background:#146c43 !important}.btn-danger:hover{background:#a71d2a !important}.btn-info:hover{background:#085468 !important}
+.badge-warning,.btn-warning{background:var(--gold) !important;border-color:var(--gold) !important}
+
+/* the top bar is white at every width (black text and icons) */
+.navbar-bg{background:#fff !important}
+.main-navbar{background:#fff !important}
+.main-navbar .nav-link-user,.main-navbar .nav-link-user *{color:#000 !important}
+
+/* alerts: solid colours with readable text */
+.alert *{color:inherit !important}
+.alert-info,.alert-primary,.alert-dark{background:#0a6a82 !important;color:#fff !important}
+.alert-success{background:#198754 !important;color:#fff !important}
+.alert-danger{background:#c82333 !important;color:#fff !important}
+.alert-warning,.alert-light{background:var(--gold-l) !important;color:#000 !important;border-color:var(--gold) !important}
+.alert .close,.alert .close span{color:inherit !important}
+
+/* secondary buttons: light grey with black text */
+.btn-secondary,.btn-secondary:hover,.btn-secondary:focus{background:#e3e7ee !important;border-color:#cfd5e2 !important;color:#000 !important}
+.btn-secondary *{color:#000 !important}
+.card-header.bg-success *,.card-header.bg-info *,.card-header.bg-danger *,.card-header.bg-primary *{color:#fff !important}
+
+/* no yellow bars under the top bar, the logo, the tab bar or card headers */
+.main-navbar{border-bottom:0 !important}
+.main-sidebar .sidebar-brand{border-bottom:1px solid #e5e8ef !important}
+.hub-tabs{border-bottom:1px solid #e5e8ef !important}
+.card .card-header{border-bottom:1px solid #e5e8ef !important}
+
+/* pagination in the portal colours */
+.pagination .page-item .page-link{background:#fff !important;color:var(--navy) !important;border:1px solid #cfd5e2 !important;box-shadow:none !important;border-radius:3px;margin:0 2px;min-width:36px;text-align:center}
+.pagination .page-item .page-link:hover{background:var(--gold-l) !important;color:var(--navy) !important}
+.pagination .page-item.active .page-link{background:var(--navy) !important;border-color:var(--navy) !important;color:#fff !important}
+.pagination .page-item.disabled .page-link{background:#f3f5fa !important;color:#8a93a6 !important;border-color:#e5e8ef !important}
+
+/* third-party widgets (select2, tom-select, datepickers, switches, tabs, progress) in the portal colours */
+.select2-container--default .select2-results__option--highlighted[aria-selected],.select2-container--default .select2-results__option--highlighted{background:var(--navy) !important;color:#fff !important}
+.select2-container--default .select2-results__option[aria-selected=true]{background:var(--gold-l) !important;color:#000 !important}
+.select2-container--default.select2-container--focus .select2-selection--multiple,.select2-container--default .select2-search--dropdown .select2-search__field:focus,.select2-container--open .select2-selection{border-color:var(--navy) !important}
+.select2-container--default .select2-selection--multiple .select2-selection__choice{background:var(--navy) !important;border-color:var(--navy) !important;color:#fff !important}
+.ts-wrapper.focus .ts-control,.ts-control:focus{border-color:var(--navy) !important;box-shadow:0 0 0 .15rem rgba(13,27,62,.15) !important}
+.ts-dropdown .active{background:var(--gold-l) !important;color:#000 !important}
+.ts-wrapper.multi .ts-control>div{background:var(--navy) !important;color:#fff !important}
+.nav-tabs .nav-link.active,.nav-tabs .nav-item.show .nav-link{color:var(--navy) !important;border-color:var(--navy) var(--navy) #fff}
+.progress-bar{background:var(--navy)}
+.custom-switch .custom-control-input:checked~.custom-control-label::before,.custom-radio .custom-control-input:checked~.custom-control-label::before{background:var(--navy) !important;border-color:var(--navy) !important}
+.list-group-item.active{background:var(--navy) !important;border-color:var(--navy) !important;color:#fff !important}
+.datepicker table tr td.active,.datepicker table tr td.active:hover,.ui-datepicker .ui-state-active{background:var(--navy) !important;color:#fff !important}
+.fc-button-primary,.fc button.fc-button-active,.fc-state-active{background:var(--navy) !important;border-color:var(--navy) !important;color:#fff !important}
+.fc-today{background:var(--gold-l) !important}
+a.badge-primary:hover,.badge-primary{background:var(--navy) !important}
+.irs--flat .irs-bar,.noUi-connect{background:var(--navy) !important}
+::selection{background:var(--gold);color:#000}
+
+/* outline info buttons and input borders in portal colours */
+.btn-outline-info{color:var(--navy) !important;border-color:var(--navy) !important;background:transparent}
+.btn-outline-info:hover{background:var(--navy) !important;color:#fff !important}
+.form-control,.custom-select,.input-group-text,.custom-file-label{border-color:#cfd5e2 !important}
+.form-control:focus,.custom-select:focus{border-color:var(--navy) !important}
+
+/* PREVIEW: softer look for the Students list (scoped to this page only) */
+.route-students-index .card{box-shadow:none !important;border:1px solid #e5e8ef !important;border-radius:6px}
+.route-students-index .table thead th,.route-students-index .table thead td{background:#eef1f8 !important;color:#0d1b3e !important;border-color:#e2e6f0 !important}
+.route-students-index .table td{border-color:#eef0f5 !important}
+.route-students-index .table-striped tbody tr:nth-of-type(odd){background:#fafbfd}
+.route-students-index .badge-success{background:#e3f4ea !important;color:#146c43 !important}
+.route-students-index .badge-secondary{background:#e9ecf5 !important;color:#0d1b3e !important}
+.route-students-index .btn{box-shadow:none !important}
+.route-students-index .btn-info,.route-students-index .btn-info *{background:#e1f0f5 !important;color:#0a6a82 !important;border-color:#e1f0f5 !important}
+.route-students-index .btn-primary,.route-students-index .btn-primary *{background:#e9ecf5 !important;color:#0d1b3e !important;border-color:#e9ecf5 !important}
+.route-students-index .btn-success,.route-students-index .btn-success *{background:#e3f4ea !important;color:#146c43 !important;border-color:#e3f4ea !important}
+.route-students-index .btn-warning,.route-students-index .btn-warning *{background:#fdf3cf !important;color:#7a5c00 !important;border-color:#fdf3cf !important}
+.route-students-index .btn-danger,.route-students-index .btn-danger *{background:#fbe5e7 !important;color:#a71d2a !important;border-color:#fbe5e7 !important}
+.route-students-index .btn-secondary,.route-students-index .btn-secondary *{background:#f1f3f8 !important;color:#8a93a6 !important;border-color:#f1f3f8 !important}
+.route-students-index .btn svg{stroke:currentColor}
+.route-students-index .btn:hover{filter:brightness(.95)}
+.route-students-index .hub-action,.route-students-index .hub-action *{background:var(--navy) !important;color:#fff !important}
+
+/* flat look: no shadows anywhere, so nothing appears raised (borders do the separating) */
+.card,.main-sidebar,#sidebar-wrapper,.main-navbar,.navbar,.navbar-bg,.hub-tabs,.main-content .section-header,
+.btn,.badge,.page-link,.form-control,.custom-select,.dropdown-menu,.dropdown-list,.modal-content,.alert,
+.jump-results,.table,.nav-pills .nav-link,.list-group-item,.popover,.tooltip-inner,
+body.login-body .card,.sidebar-style-2 .main-sidebar,.sidebar-brand,.main-sidebar .sidebar-menu li a,
+.avatar,.img-thumbnail,.pagination .page-link,.fc-event,.toast,.select2-dropdown{box-shadow:none !important;text-shadow:none !important}
+.main-sidebar{border-right:1px solid #e5e8ef !important}
+.main-navbar,.navbar-bg{border-bottom:1px solid #e5e8ef !important}
+.card,.hub-tabs{border:1px solid #e5e8ef !important}
+.dropdown-menu,.jump-results,.dropdown-list{border:1px solid #cfd5e2 !important}
+.btn:focus,.btn:active:focus,.form-control:focus{box-shadow:none !important}
+body.login-body .card{border:0 !important}
+
+.user-img-radious-style,.notification-badge,.new-indicator,.nav-link-user img,.dropdown-item-icon,.badge{box-shadow:none !important}
+
+/* cards blend into the page: same background, no frame */
+body,#app,.main-wrapper,.main-content,.main-content .section{background:#fff !important}
+.card,.card .card-body,.card .card-footer{background:#fff !important;border:0 !important}
+.card .card-header{background:#fff !important;border-bottom:1px solid #eceff5 !important}
+.hub-tabs{background:#fff !important;border:0 !important;border-bottom:1px solid #eceff5 !important;margin:0 15px 8px !important}
+.footer,.main-footer{background:#fff !important;border-top:1px solid #eceff5}
+
+/* tighter spacing */
+.main-content.pt-5.mt-5,.main-content{padding-top:10px !important;margin-top:56px !important}
+.main-content section.section{margin-bottom:.5rem !important;padding-bottom:0 !important}
+.card{margin-bottom:12px !important}
+.card .card-header{padding:8px 16px !important;min-height:44px !important}
+.card .card-body{padding:10px 16px !important}
+.card .card-footer{padding:8px 16px !important}
+.card .card-header h4{font-size:1rem !important;margin:0}
+.table td,.table th{padding:.4rem .6rem !important;height:auto !important}
+.table:not(.table-sm):not(.table-md):not(.dataTable) td{height:auto !important}
+.table{margin-bottom:.6rem !important}
+.form-group{margin-bottom:.7rem !important}
+.form-group label{margin-bottom:.2rem}
+.form-control,.custom-select{padding-top:.3rem;padding-bottom:.3rem}
+.btn{padding:.3rem .8rem !important}
+.btn-sm,.btn-xs{padding:.2rem .6rem !important}
+.badge{padding:.3em .65em}
+.alert{padding:.6rem .9rem !important;margin-bottom:.7rem !important}
+.pagination{margin:.4rem 0}
+.main-sidebar .sidebar-menu li a{height:38px !important;padding-top:0 !important;padding-bottom:0 !important}
+.main-sidebar .sidebar-menu{padding:4px 0 !important}
+.main-sidebar .sidebar-brand{min-height:62px !important;padding:6px 0 !important}
+.sidebar-search{padding:.5rem 1rem .1rem !important}
+.hub-tabs-list a{padding:.55rem 1rem !important}
+.hub-tabs .hub-action{margin:.25rem 0 !important}
+.main-navbar{height:56px !important}
+.navbar-bg{height:56px !important}
+.main-sidebar .sidebar-menu li{margin:0}
+
+/* cards visible again: flat white cards with a thin border on a very light page background (no shadow) */
+body,#app,.main-wrapper,.main-content,.main-content .section{background:#f6f7fb !important}
+.card{background:#fff !important;border:1px solid #dfe3ec !important;border-radius:4px}
+.card .card-header{background:#fff !important;border-bottom:1px solid #eceff5 !important}
+.card .card-body,.card .card-footer{background:#fff !important}
+.hub-tabs{background:#fff !important;border:1px solid #dfe3ec !important;border-radius:4px;margin:0 15px 10px !important}
+.footer,.main-footer{background:#f6f7fb !important}
+
+/* scrolling: the page always scrolls, with room under the last card so the fixed footer never hides it */
+html{overflow-y:auto !important;height:auto !important}
+body{overflow-y:visible !important}
+.main-content{padding-bottom:70px !important;min-height:calc(100vh - 56px)}
+.main-wrapper,.main-content,#app{overflow:visible !important}
+
+/* top bar and logo area get a little more room */
+.main-navbar,.navbar-bg{height:64px !important}
+.main-navbar{align-items:center}
+.main-content.pt-5.mt-5,.main-content{margin-top:64px !important;padding-top:14px !important}
+.main-sidebar .sidebar-brand{min-height:84px !important;padding:12px 0 !important}
+.sidebar-search{padding:.6rem 1rem .5rem !important}
+.main-sidebar .sidebar-menu{padding:8px 0 !important}
+
+/* login: navy page, white form, white back link */
+html.route-none,body.login-body,body.login-body #app,body.login-body #app section.section{background:#0d1b3e !important}
+body.login-body .card{background:#fff !important;border:0 !important}
+body.login-body .card .card-body{background:#fff !important}
+body.login-body a.back-link{color:#fff !important;font-weight:600}
+body.login-body a.back-link:hover{color:#f7c51e !important}
+
+/* login form: a little more room top and bottom, 3px corners */
+body.login-body .card{border-radius:3px !important}
+body.login-body .card .card-body{padding:26px 24px !important;border-radius:3px}
+
+/* buttons: 3px corners everywhere in the portal */
+.btn,.btn-sm,.btn-lg,.btn-xs,.btn-block,.btn-round,.btn-rounded,.btn-pill,.btn-icon,.page-link,.badge-pill,
+.hub-action,.jump-results a,.input-group-append .btn,.input-group-prepend .btn,.dropdown-toggle.btn,
+.card-header-action .btn,.btn-group>.btn{border-radius:3px !important}
+.btn-group>.btn:not(:first-child){border-top-left-radius:0 !important;border-bottom-left-radius:0 !important}
+.btn-group>.btn:not(:last-child){border-top-right-radius:0 !important;border-bottom-right-radius:0 !important}
+body.login-body .btn-lg,body.login-body .card .btn{border-radius:3px !important}
+
+/* menus: main colour for the active item, a light shade of it for hover (no yellow) */
+:root{--navy-l:#e8ecf6}
+.main-sidebar .sidebar-menu li a:hover{background:var(--navy-l) !important;color:var(--navy) !important}
+.main-sidebar .sidebar-menu li.active>a,.main-sidebar .sidebar-menu li.active>a:hover{background:var(--navy) !important;color:#fff !important;border-left:4px solid var(--navy) !important}
+.main-sidebar .sidebar-menu li.active>a i,.main-sidebar .sidebar-menu li.active>a svg,.main-sidebar .sidebar-menu li.active>a span{color:#fff !important;stroke:#fff}
+.main-sidebar .sidebar-menu li a:hover svg,.main-sidebar .sidebar-menu li a:hover i{color:var(--navy);stroke:var(--navy)}
+.hub-tabs-list a:hover{background:var(--navy-l) !important}
+.jump-results a:hover,.dropdown-menu .dropdown-item:hover,.dropdown-item:hover,.dropdown-item:focus{background:var(--navy-l) !important}
+.pagination .page-item .page-link:hover{background:var(--navy-l) !important}
+.select2-container--default .select2-results__option[aria-selected=true],.ts-dropdown .active{background:var(--navy-l) !important}
+::selection{background:var(--navy-l);color:#000}
+
+
+/* page loader: the school logo, gently pulsing inside a turning ring (replaces the old coloured dots) */
+.loader{background:#fff !important}
+.loader::before{content:'';position:absolute;left:50%;top:50%;width:108px;height:108px;margin:-54px 0 0 -54px;border:3px solid #e5e8ef;border-top-color:var(--navy);border-radius:50%;animation:ld-spin 1s linear infinite}
+.loader::after{content:'';position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;background:var(--school-logo) center/contain no-repeat;animation:ld-pulse 1.4s ease-in-out infinite}
+html:not(.has-logo) .loader::after{content:'SM';display:flex;align-items:center;justify-content:center;background:none;font:700 1.7rem 'Merriweather',Georgia,serif;color:var(--navy)}
+@keyframes ld-spin{to{transform:rotate(360deg)}}
+@keyframes ld-pulse{0%,100%{transform:scale(.9);opacity:.8}50%{transform:scale(1.08);opacity:1}}
+@media (prefers-reduced-motion:reduce){.loader::before,.loader::after{animation:none}}
+
+/* tab bar lines up with the cards (the script above sets the exact margins per page) */
+.hub-tabs{margin-left:7px !important;margin-right:7px !important}
+
+/* a count badge inside a button (e.g. number of classes): solid white chip, dark bold text, always readable */
+.btn .badge,.btn .badge-light{background:#fff !important;color:#0d1b3e !important;font-weight:700;font-size:12px;min-width:22px;line-height:1.3;padding:.2em .5em;margin-left:.25rem}
+
+/* coloured stat cards (card bg-success text-white ...): the flat white card rule must not wipe their colour */
+.card.bg-primary{background:var(--navy) !important}
+.card.bg-success{background:#198754 !important}
+.card.bg-info{background:#0a6a82 !important}
+.card.bg-danger{background:#c82333 !important}
+.card.bg-secondary{background:#5b6477 !important}
+.card.bg-dark{background:#212529 !important}
+.card.bg-warning{background:var(--gold) !important}
+.card.bg-primary,.card.bg-primary *,.card.bg-success,.card.bg-success *,.card.bg-info,.card.bg-info *,.card.bg-danger,.card.bg-danger *,.card.bg-secondary,.card.bg-secondary *,.card.bg-dark,.card.bg-dark *{color:#fff !important}
+.card.bg-warning,.card.bg-warning *{color:#000 !important}
+.card[class*="bg-"] .card-body,.card[class*="bg-"] .card-header,.card[class*="bg-"] .card-footer{background:transparent !important}
+
+/* validation messages stay red (the black-text rule must not turn them black) */
+.invalid-feedback,.form-group .invalid-feedback,.text-danger,.help-block.text-danger,.is-invalid ~ .invalid-feedback{color:#c82333 !important;font-weight:600}
+.form-control.is-invalid,.custom-select.is-invalid{border-color:#c82333 !important}
+
+/* Login: split layout - form left, brand colour panel right */
+body.login-body{background:#fff}
+body.login-body #app{min-height:100vh}
+body.login-body .login-split{display:flex;min-height:100vh}
+body.login-body .login-split-form{flex:1 1 50%;display:flex;align-items:center;justify-content:center;padding:32px 24px;background:#fff}
+body.login-body .login-split-inner{width:100%;max-width:380px}
+body.login-body .login-split{flex-direction:row-reverse}
+body.login-body .login-split-art{flex:1 1 50%;position:relative;overflow:hidden;background:
+  radial-gradient(circle at 18% 22%,rgba(255,255,255,.10) 0,rgba(255,255,255,0) 38%),
+  radial-gradient(circle at 85% 90%,rgba(247,197,30,.16) 0,rgba(247,197,30,0) 42%),
+  linear-gradient(135deg,var(--navy) 0%,var(--navy-d) 100%)}
+body.login-body .login-split-art::before{content:"";position:absolute;inset:0;opacity:.9;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 800' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.10' stroke-width='1.5'%3E%3Ccircle cx='120' cy='140' r='90'/%3E%3Ccircle cx='120' cy='140' r='150'/%3E%3Ccircle cx='120' cy='140' r='210'/%3E%3Ccircle cx='500' cy='700' r='120'/%3E%3Ccircle cx='500' cy='700' r='190'/%3E%3Cpath d='M-20 520 Q150 420 300 520 T620 500'/%3E%3Cpath d='M-20 560 Q150 460 300 560 T620 540'/%3E%3Cpath d='M-20 600 Q150 500 300 600 T620 580'/%3E%3C/g%3E%3Cg fill='%23f7c51e' fill-opacity='.18'%3E%3Ccircle cx='470' cy='150' r='46'/%3E%3Ccircle cx='80' cy='650' r='26'/%3E%3C/g%3E%3Cg fill='%23ffffff' fill-opacity='.08'%3E%3Crect x='380' y='330' width='120' height='120' rx='18' transform='rotate(18 440 390)'/%3E%3Crect x='60' y='330' width='70' height='70' rx='12' transform='rotate(-14 95 365)'/%3E%3C/g%3E%3C/svg%3E") center/cover no-repeat}
+body.login-body .login-split-art::after{content:none}
+body.login-body .login-split a.back-link{color:var(--navy) !important;opacity:.75}
+body.login-body .login-split a.back-link:hover{color:var(--navy-d) !important;opacity:1}
+@media (max-width:767.98px){
+  body.login-body .login-split-art{display:none}
+  body.login-body .login-split-form{flex-basis:100%}
+}

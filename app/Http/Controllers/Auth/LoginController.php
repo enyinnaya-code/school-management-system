@@ -111,9 +111,9 @@ class LoginController extends Controller
                 case 5: // Parent
                     return redirect()->route('parents.dashboard');
                 case 6: // Accountant
-                    return redirect()->route('bursar.dashboard');
+                    return redirect()->route('calendar');
                 default:
-                    return redirect()->route('dashboard');
+                    return redirect()->route('calendar');
             }
         } else {
             Log::warning('Password incorrect', ['email' => $request->email]);

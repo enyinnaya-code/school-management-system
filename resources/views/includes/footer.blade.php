@@ -14,6 +14,7 @@
 
 <script>
 $(document).ready(function() {
+  if (!$.fn.summernote) { return; } // the editor is only loaded on pages that have one
   $('.summernote').summernote({
     height: 200,
     callbacks: {
@@ -85,7 +86,7 @@ $(document).ready(function() {
   <script src="js/custom.js"></script> -->
 
 
-<script src="js/app.min.js"></script>
+<script src="{{ asset('js/app.min.js') }}"></script>
 <!-- JS Libraies -->
 <!-- Page Specific JS File -->
 <script src="{{ asset('bundles/datatables/datatables.min.js') }}"></script>
