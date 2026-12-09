@@ -490,9 +490,13 @@
                 </div>
                 @endif
                 @if($ff['footer_headmistress'] ?? false)
-                <div class="footer-cell">
+                <div class="footer-cell" style="position: relative;">
                     <span class="f-label">Headmistress' Signature:</span>
                     <span class="sig-line"></span>
+                    @if($nurserySignature = \App\Support\ReportSignatures::dataUri('nursery'))
+                    <img src="{{ $nurserySignature }}" alt="Headmistress signature"
+                         style="position: absolute; bottom: 1px; left: 0; height: 44px; max-width: 100%;">
+                    @endif
                 </div>
                 @endif
             </div>

@@ -25,11 +25,14 @@
 
       <!-- School Settings -->
       <li class="dropdown @if(request()->routeIs(['settings.*', 'schoolClass.*', 'section.*', 'course.*', 'result_sheets.*', 'results.settings.primaryResultClass', 'results.settings.savePrimaryResultClass', 'results.settings.customSubjectNo', 'results.settings.saveCustomSubjectNo', 'results.settings.getClassesBySection'])) active @endif">
+      {{-- settings.* already covers settings.signatures / settings.signatures.save --}}
         <a href="#" class="menu-toggle nav-link has-dropdown">
           <i data-feather="settings"></i><span>School Setup</span>
         </a>
         <ul class="dropdown-menu">
           <li><a class="nav-link" href="{{ route('settings.school') }}">General Settings</a></li>
+          <li><a class="nav-link" href="{{ route('settings.signatures') }}">Report Signatures</a></li>
+          <li><a class="nav-link" href="{{ route('settings.comments') }}">Report Comments</a></li>
           <li class="divider mx-4"></li>
           <li><a class="nav-link" href="{{ route('schoolClass.add') }}">Add Classes</a></li>
           <li><a class="nav-link" href="{{ route('schoolClass.manage') }}">Manage Classes</a></li>

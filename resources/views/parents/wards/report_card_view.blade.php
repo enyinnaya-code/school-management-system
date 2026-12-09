@@ -271,18 +271,18 @@
                                             <div style="margin-top:15px; border-top:1px solid #000; padding-top:10px;">
                                                 <div style="margin-bottom:10px; font-size:12px;">
                                                     <strong>CLASS TEACHER'S REMARK:</strong><br>
-                                                    {{ $teacherRemark ?: '_________________________________________________' }}
+                                                    {{ $teacherRemark ?: (\App\Support\ReportComments::teacher($overallAverage ?? null) ?: '_________________________________________________') }}
                                                 </div>
 
                                                 @if(isset($isPrimary) && $isPrimary)
                                                 <div style="font-size:12px;">
                                                     <strong>HEAD MASTER/MISTRESS REMARK:</strong><br>
-                                                    {{ $headmasterRemark ?: '_________________________________________________' }}
+                                                    {{ $headmasterRemark ?: (\App\Support\ReportComments::head($overallAverage ?? null) ?: '_________________________________________________') }}
                                                 </div>
                                                 @else
                                                 <div style="font-size:12px;">
                                                     <strong>PRINCIPAL'S REMARK:</strong><br>
-                                                    {{ $principalRemark ?: '_________________________________________________' }}
+                                                    {{ $principalRemark ?: (\App\Support\ReportComments::principal($overallAverage ?? null) ?: '_________________________________________________') }}
                                                 </div>
                                                 @endif
                                             </div>
@@ -296,7 +296,7 @@
                                                         PRINCIPAL'S SIGNATURE & STAMP
                                                     @endif
                                                 </div>
-                                                <div style="height:40px; margin-top:10px; border-bottom:1px solid #000;"></div>
+                                                @include('partials.report_signature', ['level' => (isset($isPrimary) && $isPrimary) ? 'primary' : 'secondary'])
                                             </div>
 
                                         </div>{{-- /left --}}

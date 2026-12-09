@@ -31,6 +31,8 @@ use App\Http\Controllers\FinanceReportController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ExamQuestionController;
 use App\Http\Controllers\SchoolSettingController;
+use App\Http\Controllers\ReportSignatureController;
+use App\Http\Controllers\ReportCommentSettingsController;
 use App\Http\Controllers\EClassController;
 use App\Http\Controllers\HostelController;
 use App\Http\Controllers\EventController;
@@ -742,6 +744,18 @@ Route::middleware(['auth'])->group(function () {
 
     Route::put('/school-settings', [SchoolSettingController::class, 'update'])
         ->name('settings.school.update');
+
+    Route::get('/report-signatures', [ReportSignatureController::class, 'index'])
+        ->name('settings.signatures');
+
+    Route::post('/report-signatures', [ReportSignatureController::class, 'update'])
+        ->name('settings.signatures.save');
+
+    Route::get('/report-comments', [ReportCommentSettingsController::class, 'index'])
+        ->name('settings.comments');
+
+    Route::post('/report-comments', [ReportCommentSettingsController::class, 'update'])
+        ->name('settings.comments.save');
 
 
     Route::get('/eclass', [EClassController::class, 'index'])->name('eclass.index');
