@@ -1,7 +1,7 @@
 @extends('website.layout')
 @section('title', 'Academics')
 @section('content')
-<div class="pagehead photo" style="--img:url('{{ asset('uploads/site/demo-07-library.jpg') }}')"><div class="wrap"><h1>Academics</h1><div class="crumbs"><a href="{{ route('site.home') }}">Home</a> / Academics</div></div></div>
+<div class="pagehead photo" style="--img:url('{{ asset('uploads/site/demo-07-reading-aloud.jpg') }}')"><div class="wrap"><h1>Academics</h1><div class="crumbs"><a href="{{ route('site.home') }}">Home</a> / Academics</div></div></div>
 
 <section class="sec">
     <div class="wrap cols wide">
@@ -9,7 +9,7 @@
             <h2 style="margin-bottom:1rem">Our Approach to Learning</h2>
             <p>At {{ school_name() }} we follow a broad, balanced curriculum that builds strong foundations in literacy, numeracy and the sciences, while developing creativity, leadership and character. Regular assessment, small classes and close parent communication keep every child on track.</p>
             <p>Parents can follow attendance, timetables and termly report cards through the school portal.</p>
-            <img class="photo" src="{{ asset('uploads/site/demo-08-science-lab.jpg') }}" alt="Our pupils" style="max-height:340px;margin:1.2rem 0">
+            <img class="photo" src="{{ asset('uploads/site/demo-08-exam-hall.jpg') }}" alt="Our pupils" style="max-height:340px;margin:1.2rem 0">
 
 
         </div>
@@ -27,7 +27,7 @@
 <section class="sec alt reveal">
     <div class="wrap">
         <div class="sec-title"><span class="eyebrow">Our sections</span><h2>From the first day to graduation</h2></div>
-        @php $pics = ['demo-09-microscope.jpg', 'demo-10-track-sports.jpg', 'demo-11-computer-lab.jpg', 'demo-06-students-laptops.jpg', 'demo-04-pupil-desk.jpg']; @endphp
+        @php $pics = ['demo-09-happy-pupils.jpg', 'demo-10-assembly.jpg', 'demo-11-primary-uniform.jpg', 'demo-06-writing.jpg', 'demo-04-pupil-desk.jpg']; @endphp
         @forelse($sections as $k => $sec)
         <div class="sect" id="section-{{ $sec->id }}">
             <img src="{{ asset('uploads/site/' . $pics[$k % count($pics)]) }}" alt="{{ $sec->section_name }}" loading="lazy">

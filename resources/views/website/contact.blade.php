@@ -1,7 +1,7 @@
 @extends('website.layout')
 @section('title', 'Contact')
 @section('content')
-<div class="pagehead photo" style="--img:url('{{ asset('uploads/site/demo-14-school-building.jpg') }}')"><div class="wrap"><h1>Contact Us</h1><div class="crumbs"><a href="{{ route('site.home') }}">Home</a> / Contact</div></div></div>
+<div class="pagehead photo" style="--img:url('{{ asset('uploads/site/demo-14-classroom-chairs.jpg') }}')"><div class="wrap"><h1>Contact Us</h1><div class="crumbs"><a href="{{ route('site.home') }}">Home</a> / Contact</div></div></div>
 <section class="sec">
     <div class="wrap cols">
         <div>

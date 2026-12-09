@@ -1,7 +1,7 @@
 @extends('website.layout')
 @section('title', 'News')
 @section('content')
-<div class="pagehead photo" style="--img:url('{{ asset('uploads/site/demo-05-group-study.jpg') }}')"><div class="wrap"><h1>School News</h1><div class="crumbs"><a href="{{ route('site.home') }}">Home</a> / News</div></div></div>
+<div class="pagehead photo" style="--img:url('{{ asset('uploads/site/demo-05-secondary-class.jpg') }}')"><div class="wrap"><h1>School News</h1><div class="crumbs"><a href="{{ route('site.home') }}">Home</a> / News</div></div></div>
 <section class="sec">
     <div class="wrap">
         @if($posts->count())

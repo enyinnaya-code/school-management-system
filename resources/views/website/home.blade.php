@@ -9,11 +9,11 @@
          'a' => ['Apply Now', route('site.admissions') . '#apply'], 'b' => ['About Us', route('site.about')]],
         ['tag' => 'Pre-Nursery · Nursery · Primary', 'title' => 'A joyful start to learning',
          'text' => 'Warm, caring early years and a strong primary foundation in literacy, numeracy and character.',
-         'img' => 'uploads/site/demo-12-happy-pupils.jpg',
+         'img' => 'uploads/site/demo-12-friends.jpg',
          'a' => ['Explore Academics', route('site.academics')], 'b' => ['Apply Now', route('site.admissions') . '#apply']],
         ['tag' => 'JSS 1 – SS 3', 'title' => 'Ready for the next step',
          'text' => 'A broad secondary curriculum, quality moral formation and digital skills for confident young adults.',
-         'img' => 'uploads/site/demo-05-group-study.jpg',
+         'img' => 'uploads/site/demo-05-secondary-class.jpg',
          'a' => ['Student Life', route('site.life')], 'b' => ['Apply Now', route('site.admissions') . '#apply']],
     ];
 @endphp
@@ -51,7 +51,7 @@
     <div class="wrap cols welcome">
         <div>
             @if($site['principal_photo'])<img src="{{ asset($site['principal_photo']) }}" alt="Principal">
-            @else<img class="photo" src="{{ asset('uploads/site/demo-03-students-uniform.jpg') }}" alt="Students of {{ school_name() }}" style="max-height:440px;object-position:top">@endif
+            @else<img class="photo" src="{{ asset('uploads/site/demo-03-secondary-student.jpg') }}" alt="Students of {{ school_name() }}" style="max-height:440px;object-position:top">@endif
         </div>
         <div class="prose">
             <span class="eyebrow">Welcome</span>
@@ -72,9 +72,9 @@
     <div class="wrap">
         <div class="sec-title"><span class="eyebrow">Our schools</span><h2>A place for every stage of growth</h2></div>
         <div class="progs">
-            <div class="prog c1"><div class="ph" style="background-image:url('{{ asset('uploads/site/demo-13-break-time.jpg') }}')"></div><div class="b"><h3>Pre-Nursery &amp; Nursery</h3><p>A caring start where children build language, social skills and a love of learning.</p><a class="more" href="{{ route('site.academics') }}">Learn more &rarr;</a></div></div>
+            <div class="prog c1"><div class="ph" style="background-image:url('{{ asset('uploads/site/demo-13-school-building.jpg') }}')"></div><div class="b"><h3>Pre-Nursery &amp; Nursery</h3><p>A caring start where children build language, social skills and a love of learning.</p><a class="more" href="{{ route('site.academics') }}">Learn more &rarr;</a></div></div>
             <div class="prog c2"><div class="ph" style="background-image:url('{{ asset('uploads/site/demo-04-pupil-desk.jpg') }}')"></div><div class="b"><h3>Primary School</h3><p>A strong foundation in literacy, numeracy, science and the creative arts.</p><a class="more" href="{{ route('site.academics') }}">Learn more &rarr;</a></div></div>
-            <div class="prog c3"><div class="ph" style="background-image:url('{{ asset('uploads/site/demo-08-science-lab.jpg') }}')"></div><div class="b"><h3>Junior Secondary</h3><p>JSS 1 – 3: a broad curriculum with growing independence and digital skills.</p><a class="more" href="{{ route('site.academics') }}">Learn more &rarr;</a></div></div>
+            <div class="prog c3"><div class="ph" style="background-image:url('{{ asset('uploads/site/demo-08-exam-hall.jpg') }}')"></div><div class="b"><h3>Junior Secondary</h3><p>JSS 1 – 3: a broad curriculum with growing independence and digital skills.</p><a class="more" href="{{ route('site.academics') }}">Learn more &rarr;</a></div></div>
             <div class="prog c4"><div class="ph" style="background-image:url('{{ asset('uploads/site/demo-02-girls-reading.jpg') }}')"></div><div class="b"><h3>Senior Secondary</h3><p>SS 1 – 3: focused preparation for national examinations and the next step.</p><a class="more" href="{{ route('site.academics') }}">Learn more &rarr;</a></div></div>
         </div>
     </div>
