@@ -238,14 +238,15 @@ class DemoDataSeeder extends Seeder
     private function settings(): void
     {
         $school = SchoolSetting::first() ?? new SchoolSetting();
-        $school->school_name = "St. Mark's Anglican Academy Orogwe";
-        $school->address = "Orogwe, Owerri West L.G.A.\nImo State, Nigeria";
+        $school->school_name = "Greenfield Model Academy";
+        $school->address = "12 School Avenue, Independence Layout
+Enugu, Nigeria";
         $school->save();
 
         $values = [
-            'diocese' => 'Diocese of Owerri',
+            'diocese' => 'Est. 2005',
             'tagline' => 'Academic Excellence, Moral Formation, Service',
-            'phone' => '08035470015, 09136432688, 08064050302',
+            'phone' => '08012345678, 09012345678',
             'hero_image' => 'uploads/site/school-students-group.jpg',
         ];
         foreach ($values as $k => $v) {
@@ -253,7 +254,7 @@ class DemoDataSeeder extends Seeder
         }
     }
 
-    /** Photos taken from the school's admission flyers (public/uploads/site). */
+    /** Demo photos (public/uploads/site). */
     private function gallery(): void
     {
         $photos = [
@@ -261,7 +262,7 @@ class DemoDataSeeder extends Seeder
             ['kids-group', 'Our nursery and primary pupils'],
             ['students-girls', 'Students in uniform'],
             ['kids-front', 'Pupils on their first day'],
-            ['students-full', 'St. Mark\'s students'],
+            ['students-full', 'Our students'],
             ['kids-full', 'Pupils with their school bags'],
             ['classroom-uniforms', 'Pupils in the classroom'],
             ['classroom-group', 'Learning together'],

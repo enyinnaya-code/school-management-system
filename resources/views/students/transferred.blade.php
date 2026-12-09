@@ -95,6 +95,8 @@
                                             </td>
                                             <td>{{ $transfer->processed_by_name ?? '-' }}</td>
                                             <td class="text-center">
+                                                <a href="{{ route('students.profile', $transfer->student_id) }}" class="btn btn-sm btn-outline-primary mb-1"><i class="fas fa-user"></i> Profile</a>
+                                                <a href="{{ route('students.performance', $transfer->student_id) }}" class="btn btn-sm btn-outline-info mb-1"><i class="fas fa-chart-line"></i> Results</a>
                                                 @if($transfer->status === 'transferred')
                                                 <form method="POST" action="{{ route('students.transfers.revert', $transfer->id) }}"
                                                     onsubmit="return confirm('Re-admit {{ e($transfer->student_name) }} to {{ e($transfer->class_name) }}? They will occupy a place in that class again.')">
